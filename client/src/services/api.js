@@ -37,9 +37,23 @@ export const api = axios.create({
     timeout: 120000, // 2-minute default to accommodate Render free-tier cold starts
 });
 
+// Optional waiter so non-auth requests wait cleanly if auto-login is still waking up Render
+let authReadyWaiter = null;
+export const setAuthReadyWaiter = (waiterFn) => {
+    authReadyWaiter = waiterFn;
+};
 
 // Request interceptor to attach JWT token and log requests
-api.interceptors.request.use(request => {
+api.interceptors.request.use(async (request) => {
+    const isAuthRequest = request.url?.includes('/auth/') || request.url?.includes('/ping') || request.url?.includes('/health');
+    if (!isAuthRequest && authReadyWaiter) {
+        try {
+            await authReadyWaiter();
+        } catch (_) {
+            // Allow request to proceed cleanly even if waiter threw
+        }
+    }
+
     const token = typeof localStorage !== 'undefined' ? localStorage.getItem('token') : null;
     if (token && !request.headers['Authorization']) {
         request.headers['Authorization'] = `Bearer ${token}`;
@@ -359,5 +373,70 @@ export const getAgentPlan = async (params = {}) => {
         throw err;
     }
 };
+
+export const predictBatch = async (fileOrFormData, columnMapping = null) => {
+    let payload;
+    let config = { timeout: 300000 };
+    if (fileOrFormData instanceof FormData) {
+        payload = fileOrFormData;
+        config.headers = { 'Content-Type': 'multipart/form-data' };
+    } else if (fileOrFormData instanceof File) {
+        payload = new FormData();
+        payload.append('file', fileOrFormData);
+        if (columnMapping) {
+            payload.append('column_mapping', JSON.stringify(columnMapping));
+        }
+        config.headers = { 'Content-Type': 'multipart/form-data' };
+    } else if (typeof fileOrFormData === 'string') {
+        payload = { file_path: fileOrFormData, column_mapping: columnMapping };
+    } else {
+        payload = fileOrFormData;
+    }
+    const response = await api.post('/data/model/predict_batch', payload, config);
+    return response.data;
+};
+
+export const downloadBatchResults = async (batchId) => {
+    const response = await api.get(`/data/model/download_batch/${batchId}`, {
+        responseType: 'blob'
+    });
+    return response.data;
+};
+
+export const explainPrediction = async (inputs) => {
+    const response = await api.post('/data/model/explain', { inputs });
+    return response.data;
+};
+
+export const submitJob = async (type, payload = {}) => {
+    const response = await api.post('/data/jobs/submit', { type, payload });
+    return response.data;
+};
+
+export const getJobStatus = async (jobId) => {
+    const response = await api.get(`/data/jobs/${jobId}/status`);
+    return response.data;
+};
+
+export const executeSqlQuery = async (query) => {
+    const response = await api.post('/data/query/sql', { query });
+    return response.data;
+};
+
+export const getDataDrift = async () => {
+    const response = await api.get('/data/drift');
+    return response.data;
+};
+
+export const introspectDatabase = async (payload) => {
+    const response = await api.post('/data/db/introspect', payload);
+    return response.data;
+};
+
+export const previewDatabaseTable = async (payload) => {
+    const response = await api.post('/data/db/preview_table', payload);
+    return response.data;
+};
+
 
 

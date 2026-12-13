@@ -395,6 +395,78 @@ exports.predictModel = async (req, res) => {
     }
 };
 
+exports.predictBatch = async (req, res) => {
+    try {
+        const FormData = require('form-data');
+        const fs = require('fs');
+
+        if (req.file) {
+            const form = new FormData();
+            form.append('file', fs.createReadStream(req.file.path), {
+                filename: req.file.originalname,
+                contentType: req.file.mimetype
+            });
+            if (req.body.column_mapping) {
+                form.append('column_mapping', typeof req.body.column_mapping === 'object' ? JSON.stringify(req.body.column_mapping) : req.body.column_mapping);
+            }
+            const response = await axios.post(`${pythonEngineUrl}/model/predict_batch`, form, {
+                headers: form.getHeaders(),
+                timeout: 300000
+            });
+            fs.unlink(req.file.path, () => {});
+            return res.json(response.data);
+        } else if (req.body.file_path || req.body.filePath) {
+            const response = await axios.post(`${pythonEngineUrl}/model/predict_batch`, {
+                file_path: req.body.file_path || req.body.filePath,
+                column_mapping: req.body.column_mapping
+            }, { timeout: 300000 });
+            return res.json(response.data);
+        } else {
+            return res.status(400).json({ error: 'Please upload a CSV/Excel file or provide a valid file_path.' });
+        }
+    } catch (error) {
+        console.error('Error in batch prediction:', error.message);
+        if (req.file && req.file.path) {
+            try { require('fs').unlinkSync(req.file.path); } catch (e) {}
+        }
+        if (error.response) {
+            return res.status(error.response.status).json(error.response.data);
+        }
+        res.status(500).json({ error: error.message || 'Batch prediction failed' });
+    }
+};
+
+exports.downloadBatch = async (req, res) => {
+    try {
+        const batchId = req.params.id;
+        const response = await axios.get(`${pythonEngineUrl}/model/download_batch/${batchId}`, {
+            responseType: 'stream'
+        });
+        res.setHeader('Content-Disposition', `attachment; filename=scored_batch_${batchId.substring(0, 8)}.csv`);
+        res.setHeader('Content-Type', 'text/csv');
+        response.data.pipe(res);
+    } catch (error) {
+        console.error('Error downloading batch result:', error.message);
+        if (error.response) {
+            return res.status(error.response.status).json(error.response.data);
+        }
+        res.status(500).json({ error: 'Failed to download batch prediction result' });
+    }
+};
+
+exports.explainPrediction = async (req, res) => {
+    try {
+        const response = await axios.post(`${pythonEngineUrl}/model/explain_prediction`, req.body);
+        res.json(response.data);
+    } catch (error) {
+        console.error('Error explaining prediction:', error.message);
+        if (error.response) {
+            return res.status(error.response.status).json(error.response.data);
+        }
+        res.status(500).json({ error: error.message || 'Failed to explain prediction' });
+    }
+};
+
 exports.queryBuilder = async (req, res) => {
     try {
         const response = await axios.post(`${pythonEngineUrl}/query/builder`, req.body);
@@ -499,5 +571,91 @@ exports.getDashboard = async (req, res) => {
         res.json(response.data);
     } catch (error) {
         res.status(500).json({ error: 'Failed to get dashboard' });
+    }
+};
+
+exports.submitJob = async (req, res) => {
+    try {
+        const sessionId = req.user?.id || req.headers['x-session-id'] || 'default';
+        const response = await axios.post(`${pythonEngineUrl}/jobs/submit`, {
+            ...req.body,
+            session_id: sessionId
+        }, {
+            headers: { 'X-Session-ID': sessionId }
+        });
+        res.json(response.data);
+    } catch (error) {
+        console.error('Error submitting job:', error.message);
+        if (error.response) return res.status(error.response.status).json(error.response.data);
+        res.status(500).json({ error: error.message || 'Failed to submit job' });
+    }
+};
+
+exports.getJobStatus = async (req, res) => {
+    try {
+        const response = await axios.get(`${pythonEngineUrl}/jobs/${req.params.id}/status`);
+        res.json(response.data);
+    } catch (error) {
+        if (error.response) return res.status(error.response.status).json(error.response.data);
+        res.status(500).json({ error: 'Failed to get job status' });
+    }
+};
+
+exports.streamJob = async (req, res) => {
+    try {
+        const response = await axios.get(`${pythonEngineUrl}/jobs/${req.params.id}/stream`, {
+            responseType: 'stream'
+        });
+        res.setHeader('Content-Type', 'text/event-stream');
+        res.setHeader('Cache-Control', 'no-cache');
+        res.setHeader('Connection', 'keep-alive');
+        response.data.pipe(res);
+    } catch (error) {
+        if (error.response) return res.status(error.response.status).json(error.response.data);
+        res.status(500).json({ error: 'Failed to stream job progress' });
+    }
+};
+
+exports.executeSqlQuery = async (req, res) => {
+    try {
+        const response = await axios.post(`${pythonEngineUrl}/query/sql`, req.body);
+        res.json(response.data);
+    } catch (error) {
+        console.error('SQL query error:', error.message);
+        if (error.response) return res.status(error.response.status).json(error.response.data);
+        res.status(500).json({ error: error.message || 'Failed to execute SQL query' });
+    }
+};
+
+exports.getDataDrift = async (req, res) => {
+    try {
+        const response = await axios.get(`${pythonEngineUrl}/drift`);
+        res.json(response.data);
+    } catch (error) {
+        console.error('Data drift error:', error.message);
+        if (error.response) return res.status(error.response.status).json(error.response.data);
+        res.status(500).json({ error: error.message || 'Failed to fetch drift report' });
+    }
+};
+
+exports.introspectDatabase = async (req, res) => {
+    try {
+        const response = await axios.post(`${pythonEngineUrl}/db/introspect`, req.body);
+        res.json(response.data);
+    } catch (error) {
+        console.error('Database introspection error:', error.message);
+        if (error.response) return res.status(error.response.status).json(error.response.data);
+        res.status(500).json({ error: error.message || 'Failed to introspect database' });
+    }
+};
+
+exports.previewTable = async (req, res) => {
+    try {
+        const response = await axios.post(`${pythonEngineUrl}/db/preview_table`, req.body);
+        res.json(response.data);
+    } catch (error) {
+        console.error('Table preview error:', error.message);
+        if (error.response) return res.status(error.response.status).json(error.response.data);
+        res.status(500).json({ error: error.message || 'Failed to preview table' });
     }
 };

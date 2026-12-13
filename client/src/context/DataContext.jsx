@@ -32,7 +32,7 @@ const getInitialSessionObj = (key) => {
 };
 
 export const DataProvider = ({ children }) => {
-    const { isAuthenticated } = useAuth();
+    const { isAuthenticated, hasToken } = useAuth();
     const [dataSummary, setDataSummaryState] = useState(getInitialSummary);
     const [dataPreview, setDataPreviewState] = useState(getInitialPreview);
     const [loading, setLoading] = useState(false);
@@ -433,7 +433,7 @@ export const DataProvider = ({ children }) => {
         };
     }, []);
 
-    // Re-hydrate state in background on mount or login
+    // Re-hydrate state in background once backend auth token is ready
     useEffect(() => {
         if (!isAuthenticated) {
             const activeFile = sessionStorage.getItem('active_session_file');
@@ -443,6 +443,10 @@ export const DataProvider = ({ children }) => {
             }
             setDataSummary(null);
             setDataPreview([]);
+            return;
+        }
+
+        if (!hasToken) {
             return;
         }
 
@@ -473,7 +477,7 @@ export const DataProvider = ({ children }) => {
         return () => {
             isMounted = false;
         };
-    }, [isAuthenticated]);
+    }, [isAuthenticated, hasToken]);
 
     const refreshData = async () => {
         setLoading(true);

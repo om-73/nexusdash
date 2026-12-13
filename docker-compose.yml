@@ -1,0 +1,104 @@
+version: '3.8'
+
+services:
+  # 1. React Frontend (Vite)
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: nexusdash-client
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:5001/api
+    depends_on:
+      - server
+    networks:
+      - nexus-network
+    restart: unless-stopped
+
+  # 2. Node.js API Gateway
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: nexusdash-server
+    ports:
+      - "5001:5001"
+    environment:
+      - PORT=5001
+      - PYTHON_ENGINE_URL=http://data_engine:8000
+      - JWT_SECRET=nexusdash-production-super-secret-key-32chars
+      - DATABASE_URL=postgresql://nexus:nexuspass@postgres:5432/nexusdash
+      - REDIS_URL=redis://redis:6379
+      - NODE_ENV=production
+    volumes:
+      - uploads_data:/app/uploads
+      - models_data:/app/models
+    depends_on:
+      - data_engine
+      - postgres
+      - redis
+    networks:
+      - nexus-network
+    restart: unless-stopped
+
+  # 3. Python FastAPI Data & ML Engine
+  data_engine:
+    build:
+      context: ./data_engine
+      dockerfile: Dockerfile
+    container_name: nexusdash-data-engine
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      - DATABASE_URL=postgresql://nexus:nexuspass@postgres:5432/nexusdash
+      - REDIS_URL=redis://redis:6379
+    volumes:
+      - models_data:/app/models
+      - uploads_data:/app/temp
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - nexus-network
+    restart: unless-stopped
+
+  # 4. 100% Free Persistent Relational Database (PostgreSQL 16)
+  postgres:
+    image: postgres:16-alpine
+    container_name: nexusdash-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=nexus
+      - POSTGRES_PASSWORD=nexuspass
+      - POSTGRES_DB=nexusdash
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - nexus-network
+    restart: unless-stopped
+
+  # 5. 100% Free In-Memory Key-Value & Session Cache (Redis 7)
+  redis:
+    image: redis:7-alpine
+    container_name: nexusdash-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - nexus-network
+    restart: unless-stopped
+
+networks:
+  nexus-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:
+  uploads_data:
+  models_data:

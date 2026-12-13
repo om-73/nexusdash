@@ -632,3 +632,51 @@ def get_dashboard(dashboard_id: str):
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+# Large Dataset SQL Engine (P6) & Data Drift Detection (P7)
+@router.post("/query/sql")
+def execute_sql_query(payload: dict):
+    query = payload.get("query")
+    if not query:
+        raise HTTPException(status_code=400, detail="Missing SQL query in request")
+    df = state.get_active_df()
+    if df is None:
+        raise HTTPException(status_code=400, detail="No active dataset loaded to query")
+    try:
+        from ...services.analytics_engine import analytics_engine
+        return analytics_engine.execute_sql(query, df=df, file_path=state.get_session().active_file_path)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@router.get("/drift")
+def get_data_drift():
+    df = state.get_active_df()
+    if df is None:
+        raise HTTPException(status_code=400, detail="No active dataset loaded")
+
+    history = state.get_history_stack()
+    baseline_df = None
+    if history and len(history) > 0:
+        baseline_df = history[0]
+    elif state.get_session().active_file_path:
+        dataset_id = hashlib.md5(state.get_session().active_file_path.encode()).hexdigest()
+        runs = metadata_store.get_run_history(dataset_id, limit=2)
+        if len(runs) > 1 and runs[1][4] and os.path.exists(runs[1][4]):
+            try:
+                baseline_df = pd.read_parquet(runs[1][4])
+            except Exception:
+                pass
+
+    if baseline_df is None:
+        return {
+            "overall_status": "none",
+            "features_evaluated": len(df.select_dtypes(include=np.number).columns),
+            "significant_drifts": 0,
+            "moderate_drifts": 0,
+            "feature_metrics": [],
+            "message": "Current dataset registered as initial baseline."
+        }
+
+    from ...services.analytics_engine import analytics_engine
+    return analytics_engine.detect_dataset_drift(baseline_df, df)
+

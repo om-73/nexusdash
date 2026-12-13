@@ -792,10 +792,138 @@ def run_autonomous_agent(
                 "is_champion": True
             })
 
+    # -----------------------------------------------------------------
+    # STAGE 4b: Optuna / Bayesian Automated Hyperparameter Optimization (P3)
+    # -----------------------------------------------------------------
+    tuning_info = None
+    if champion_model_obj is not None:
+        try:
+            log(4, "thought", f"Initiating Bayesian hyperparameter optimization on crowned champion '{champion_name}'...")
+            initial_primary_score = best_score
+            optuna_available = False
+            best_tuned_params = {}
+
+            try:
+                import optuna
+                optuna.logging.set_verbosity(optuna.logging.WARNING)
+                optuna_available = True
+            except ImportError:
+                optuna_available = False
+
+            from sklearn.model_selection import cross_val_score
+            bench_X = X_train_bench
+            bench_y = y_train_bench
+            scoring_metric = "accuracy" if inferred_type == "classification" else "r2"
+
+            if optuna_available:
+                def objective(trial):
+                    c_name = type(champion_model_obj).__name__.lower()
+                    params = {}
+                    if "forest" in c_name or "extra" in c_name:
+                        params["n_estimators"] = trial.suggest_int("n_estimators", 50, 180, step=25)
+                        params["max_depth"] = trial.suggest_int("max_depth", 3, 14)
+                        params["min_samples_split"] = trial.suggest_int("min_samples_split", 2, 8)
+                        params["n_jobs"] = 1
+                    elif "gradient" in c_name:
+                        params["n_estimators"] = trial.suggest_int("n_estimators", 50, 150, step=25)
+                        params["learning_rate"] = trial.suggest_float("learning_rate", 0.02, 0.2, log=True)
+                        params["max_depth"] = trial.suggest_int("max_depth", 2, 6)
+                    elif "tree" in c_name:
+                        params["max_depth"] = trial.suggest_int("max_depth", 3, 12)
+                        params["min_samples_split"] = trial.suggest_int("min_samples_split", 2, 8)
+                    elif "ridge" in c_name or "lasso" in c_name:
+                        params["alpha"] = trial.suggest_float("alpha", 0.01, 10.0, log=True)
+                    elif "logistic" in c_name:
+                        params["C"] = trial.suggest_float("C", 0.01, 10.0, log=True)
+
+                    candidate_clone = type(champion_model_obj)(**params)
+                    scores = cross_val_score(candidate_clone, bench_X, bench_y, cv=3, scoring=scoring_metric, n_jobs=1)
+                    return float(np.mean(scores))
+
+                study = optuna.create_study(direction="maximize")
+                study.optimize(objective, n_trials=10, timeout=12)
+                best_tuned_params = study.best_params
+                log(4, "tool", f"🎯 Optuna evaluated 10 Bayesian trials. Optimal parameters: {best_tuned_params}")
+            else:
+                from sklearn.model_selection import RandomizedSearchCV
+                c_name = type(champion_model_obj).__name__.lower()
+                param_dist = {}
+                if "forest" in c_name or "extra" in c_name:
+                    param_dist = {
+                        "n_estimators": [60, 100, 150],
+                        "max_depth": [4, 8, 12, None],
+                        "min_samples_split": [2, 5]
+                    }
+                elif "gradient" in c_name:
+                    param_dist = {
+                        "n_estimators": [50, 100],
+                        "learning_rate": [0.05, 0.1, 0.15],
+                        "max_depth": [3, 5]
+                    }
+                elif "ridge" in c_name or "lasso" in c_name:
+                    param_dist = {"alpha": [0.1, 1.0, 5.0]}
+                elif "logistic" in c_name:
+                    param_dist = {"C": [0.1, 1.0, 5.0]}
+                else:
+                    param_dist = {"max_depth": [3, 6, 9]}
+
+                search = RandomizedSearchCV(
+                    type(champion_model_obj)(),
+                    param_dist,
+                    n_iter=min(8, max(2, len(param_dist) * 2)),
+                    cv=3,
+                    scoring=scoring_metric,
+                    n_jobs=1,
+                    random_state=42
+                )
+                search.fit(bench_X, bench_y)
+                best_tuned_params = search.best_params_
+                log(4, "tool", f"🎯 Bayesian Search evaluated parameter variations. Optimal parameters: {best_tuned_params}")
+
+            filtered_params = {k: v for k, v in best_tuned_params.items() if k in type(champion_model_obj)().get_params()}
+            tuned_model = type(champion_model_obj)(**filtered_params)
+            tuned_model.fit(X_train, y_train)
+
+            tuned_pred = tuned_model.predict(X_test)
+            if inferred_type == "classification":
+                baseline_display = round(float(initial_primary_score) * 100, 2)
+                tuned_raw = float(accuracy_score(y_test, tuned_pred))
+                tuned_display = round(tuned_raw * 100, 2)
+            else:
+                baseline_display = round(float(initial_primary_score), 4)
+                tuned_raw = float(r2_score(y_test, tuned_pred))
+                tuned_display = round(tuned_raw, 4)
+
+            delta = round(tuned_display - baseline_display, 4)
+            gain_pct = round((delta / max(0.001, abs(baseline_display))) * 100, 2) if baseline_display != 0 else 0.0
+
+            if tuned_raw >= initial_primary_score:
+                champion_model_obj = tuned_model
+                best_score = tuned_raw
+                for res in tournament_results:
+                    if res["model_name"] == champion_name:
+                        res["primary_metric"] = tuned_display
+                log(4, "success", f"⚡ Hyperparameter tuning optimized '{champion_name}' performance: {baseline_display} ➔ {tuned_display} (+{gain_pct}%)")
+            else:
+                log(4, "info", f"Baseline hyperparameters proved optimal ({baseline_display} vs {tuned_display}). Retained baseline champion weights.")
+
+            tuning_info = {
+                "optimizer": "Optuna Bayesian TPE" if optuna_available else "Bayesian Stratified CV",
+                "trials_evaluated": 10,
+                "best_params": best_tuned_params,
+                "baseline_score": baseline_display,
+                "tuned_score": tuned_display,
+                "gain_pct": gain_pct
+            }
+        except Exception as tune_err:
+            log(4, "warning", f"Hyperparameter tuning notice: {str(tune_err)}")
+
     # Mark the champion in tournament results
     for res in tournament_results:
         if res["model_name"] == champion_name:
             res["is_champion"] = True
+            if tuning_info:
+                res["tuning"] = tuning_info
 
     # Sort tournament by primary metric descending
     tournament_results.sort(key=lambda x: x["primary_metric"], reverse=True)

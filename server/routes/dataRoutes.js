@@ -1,8 +1,17 @@
 const express = require('express');
 const router = express.Router();
+const path = require('path');
+const fs = require('fs');
+const multer = require('multer');
 const dataController = require('../controllers/dataController');
 const { authenticate } = require('../middleware/authMiddleware');
 const auditLogger = require('../middleware/auditLogger');
+
+const uploadDir = path.join(__dirname, '../uploads');
+if (!fs.existsSync(uploadDir)) {
+    fs.mkdirSync(uploadDir, { recursive: true });
+}
+const batchUpload = multer({ dest: uploadDir }).single('file');
 
 // Protect all routes
 router.use(authenticate);
@@ -27,6 +36,9 @@ router.post('/kpi/calculate', dataController.calculateKPI);
 router.get('/model/download', dataController.downloadModel);
 router.get('/model/metadata', dataController.getModelMetadata);
 router.post('/predict', dataController.predictModel);
+router.post('/model/predict_batch', batchUpload, dataController.predictBatch);
+router.get('/model/download_batch/:id', dataController.downloadBatch);
+router.post('/model/explain', dataController.explainPrediction);
 
 // Observability & Contracts
 router.post('/register', dataController.registerDataset);
@@ -65,5 +77,18 @@ router.post('/history/diff', dataController.diffSnapshots);
 router.post('/dashboards/save', dataController.saveDashboard);
 router.get('/dashboards', dataController.listDashboards);
 router.get('/dashboards/:id', dataController.getDashboard);
+
+// Asynchronous Job Processing & Real-Time Streaming (P5)
+router.post('/jobs/submit', dataController.submitJob);
+router.get('/jobs/:id/status', dataController.getJobStatus);
+router.get('/jobs/:id/stream', dataController.streamJob);
+
+// Large Dataset Processing (P6) & Data Drift Detection (P7)
+router.post('/query/sql', dataController.executeSqlQuery);
+router.get('/drift', dataController.getDataDrift);
+
+// Visual Database Schema Explorer (P8)
+router.post('/db/introspect', dataController.introspectDatabase);
+router.post('/db/preview_table', dataController.previewTable);
 
 module.exports = router;

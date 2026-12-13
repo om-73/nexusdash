@@ -1,155 +1,140 @@
-# NexusDash: Enterprise Data Intelligence & Autonomous Machine Learning Platform
-## Comprehensive Architectural, Technical, and Engineering Reference Manual
+# NexusDash: Enterprise Data Intelligence, Autonomous AutoML & Observability Platform
+## Complete Master Project Documentation & Engineering Reference Manual
+
+> **Single Source of Truth**: This document consolidates everything about **NexusDash**—what it is, every feature implemented, the real-world and engineering problems solved, how the multi-tier system works end-to-end, database & API specifications, deployment setup, ATS resume bullets, and interview preparation—strictly verified against the active codebase.
+
+---
+
+## Table of Contents
+1. [Project Overview](#1-project-overview)
+2. [Problem Statement & Problems Solved](#2-problem-statement--problems-solved)
+3. [Main Objectives](#3-main-objectives)
+4. [Technology Stack & 100% Free Open-Source (FOSS) Audit](#4-technology-stack--100-free-open-source-foss-audit)
+5. [System Architecture & How the Project Works](#5-system-architecture--how-the-project-works)
+6. [Architecture Diagram](#6-architecture-diagram)
+7. [Feature-by-Feature Technical Breakdown (Core + P0–P10)](#7-feature-by-feature-technical-breakdown-core--p0p10)
+8. [Backend Engineering & Microservices Orchestration](#8-backend-engineering--microservices-orchestration)
+9. [Frontend Engineering & Visual Resilience](#9-frontend-engineering--visual-resilience)
+10. [Database Design & Metadata Schema](#10-database-design--metadata-schema)
+11. [Algorithms and Data Structures](#11-algorithms-and-data-structures)
+12. [Complete API Documentation](#12-complete-api-documentation)
+13. [Engineering Challenges and Solutions](#13-engineering-challenges-and-solutions)
+14. [Performance & Metrics Analysis](#14-performance--metrics-analysis)
+15. [Security and Reliability Engineering](#15-security-and-reliability-engineering)
+16. [Deployment & Infrastructure Guide](#16-deployment--infrastructure-guide)
+17. [Resume-Ready Project Descriptions](#17-resume-ready-project-descriptions)
+18. [ATS Keyword Taxonomy](#18-ats-keyword-taxonomy)
+19. [Technical Interview Questions & Answers](#19-technical-interview-questions--answers)
+20. [Project Improvement Roadmap](#20-project-improvement-roadmap)
+21. [Source Code Traceability Matrix](#21-source-code-traceability-matrix)
 
 ---
 
 ## 1. Project Overview
 
 - **Project Name**: NexusDash
-- **Project Category**: Full-Stack Distributed Data Intelligence, Automated Machine Learning (AutoML) & Observability Platform
-- **Current Version**: v2.5 (Production Monorepo / Distributed Microservices)
+- **Project Category**: Full-Stack Distributed Data Intelligence, Autonomous Machine Learning (AutoML) & Data Observability Platform
+- **Current Version**: v3.0 (Production Monorepo / 100% Free & Open-Source Multi-Tier Architecture)
 - **Primary Repository**: [github.com/om-73/nexusdash](https://github.com/om-73/nexusdash)
+- **Deployment Links**: Vercel SPA (`vercel.json`) + Render Docker Container (`Dockerfile`, `render.yaml`) + Local Docker Compose (`docker-compose.yml`)
 - **Author & Lead Architect**: Omprakash Singh (Full Stack Engineer & Distributed Systems Developer)
 
 ### Concise Resume Summary
-> Developed **NexusDash**, an enterprise data intelligence and autonomous AutoML platform that eliminates traditional data preparation and model training bottlenecks. Architected a hybrid polyglot microservices system (React 19 / Vite, Node.js Express, and Python 3.11 FastAPI) featuring a 6-stage autonomous AI agent, multi-dataset relational/horizontal schema fusion, real-time database synchronization (PostgreSQL, MySQL, SQLite, MongoDB), Parquet-backed time-travel versioning, and an adaptive 12-column dynamic dashboard engine.
-
-### Real-World Problem Solved
-Modern organizations face significant delays converting raw, disjointed business data into production-ready analytical dashboards and predictive models. Typical workflows require data scientists to manually inspect encoding errors, handle missing/dirty data, merge siloed datasets, run multi-model training scripts, tune hyperparameters, explain feature attribution, and wire up visualizations. NexusDash automates this entire lifecycle into a unified, 1-click autonomous platform.
+> Architected and built **NexusDash**, an enterprise data intelligence and autonomous AutoML platform using a polyglot microservices stack (React 19, Node.js Express 5, Python FastAPI, Scikit-Learn, SHAP, Optuna, DuckDB, and SQLite). Automated the end-to-end analytics lifecycle—multi-file schema fusion, self-healing data hygiene, 6-stage AI Agent tournament benchmarking with Bayesian hyperparameter optimization, real-time SHAP explainability, chunked batch CSV/Excel scoring, statistical drift detection (PSI/KS-test), visual SQL schema introspection, and multi-page executive PDF generation—all engineered on a zero-cost, 100% open-source stack.
 
 ### Target Users
-1. **Data Scientists & ML Engineers**: Accelerate exploratory data analysis (EDA), automated baseline benchmarking across ensemble algorithms, and model export (`.pkl`).
-2. **Business Analysts & Growth Leads**: Connect live SQL/NoSQL databases or CSV/Excel files to autonomously generate KPI dashboards, feature-attribution heatmaps, and what-if simulation sandboxes without code.
-3. **Data Platform Engineers**: Enforce schema contracts, scan and mask sensitive PII (emails, SSNs, credit cards), track snapshot diffs via Parquet time-travel, and inspect immutable audit logs.
-
-### Key Capabilities
-- **6-Stage Autonomous AI Agent (AutoML v2.5)**: Deep ingestion profiling $\rightarrow$ self-healing cleaning $\rightarrow$ feature synthesis $\rightarrow$ 4-model tournament arena $\rightarrow$ permutation driver attribution $\rightarrow$ executive report & custom dashboard synthesis.
-- **Intelligent Multi-Dataset Schema Fusion**: Joins disjoint datasets via automatic relational outer join on primary/foreign keys, horizontal side-by-side padded feature merge, or vertical union.
-- **Enterprise Database Connector & Live Sync**: Direct connection to PostgreSQL, MySQL, SQLite, and MongoDB via SQLAlchemy and PyMongo.
-- **Adaptive 12-Column Dashboard Engine**: Recharts-based reactive grid layout that auto-adapts widgets and aggregations dynamically upon dataset switching.
-- **Data Observability & Parquet Time-Travel**: Micro-snapshots with SHA-256 schema hashing, rollback/undo/redo, and drift contract enforcement.
+1. **Data Scientists & ML Engineers**: Run 1-click AutoML model tournaments with Optuna Bayesian tuning, inspect local SHAP prediction attributions, tune classification decision thresholds, score batch datasets (up to 50,000+ rows), and export `.pkl` models.
+2. **Business Analysts & Growth Leads**: Connect CSV/Excel/ZIP files or live SQL/NoSQL databases via the Visual Schema Explorer, query datasets with DuckDB vectorized SQL, build adaptive 12-column KPI dashboards, simulate predictions, and export executive PDF reports without writing code.
+3. **Data Platform & Governance Engineers**: Track schema contracts and statistical data drift (PSI / Kolmogorov-Smirnov), scan and mask PII fields (emails, SSNs, credit cards), roll back data transformations using Parquet snapshots, and audit API operations.
 
 ---
 
-## 2. Problem Statement
+## 2. Problem Statement & Problems Solved
 
-Data intelligence workflows in enterprise environments are plagued by four core architectural and operational bottlenecks:
+Organizations and individual analysts face major friction turning raw, siloed data into reliable predictive models and executive dashboards. NexusDash directly solves **both foundational workflow bottlenecks and deep production engineering failures**:
 
-1. **Schema Mismatches & File Merge Destruction**: When analysts merge data from distinct sources (e.g., ad campaign spend vs. sales transactions), standard concatenation tools yield high-cardinality null rows and dropped features.
-2. **Manual AutoML Latency & Out-of-Memory Bottlenecks**: Full-dataset cross-validation on large files (>100,000 rows) causes HTTP proxy timeouts and thread starvation in single-threaded Node.js or synchronous Python runtimes.
-3. **Dashboard Fragility & Render Collapse**: Grid-based visualization tools frequently fail when switching data contexts—charts collapse to 0px height (`isAcceptableSize` null returns in SVG wrappers), types mismatch, and aggregations produce `NaN`.
-4. **Data Privacy & Ephemeral Disk Leaks**: Uncontrolled uploads on server disk create compliance vulnerabilities (unmasked PII) and exhaust container storage if not deterministically cleaned up.
+### A. Real-World Business & Analytics Problems Solved
+1. **Fragmented Manual ML Pipelines**: Traditional ML requires jumping between notebooks, SQL clients, BI tools, and deployment scripts. NexusDash unifies ingestion, cleaning, feature engineering, EDA, training, tuning, explainability, batch inference, and dashboarding into one seamless interface.
+2. **Opaque "Black-Box" Predictions**: Business teams distrust model scores without knowing *why* an outcome was predicted or how sensitive thresholds affect risk. NexusDash adds **local SHAP attribution ("Why This Prediction?")** and an interactive **Classification Decision Threshold Slider (`0.10`–`0.90`)**.
+3. **Lack of End-to-End Batch Scoring**: Trained models often remain trapped in single-row demos. NexusDash provides a **Batch Prediction Pipeline** accepting CSV/Excel uploads with interactive column mapping, chunked scoring, confidence intervals, and downloadable scored CSVs.
+4. **Prohibitive SaaS Tooling Costs**: Proprietary AutoML, drift monitoring, and BI platforms cost thousands per month. NexusDash replaces them using 100% free open-source tooling (Scikit-Learn, SHAP, Optuna, DuckDB, Polars, SciPy, SQLite/PostgreSQL, jsPDF) that can run locally for **\$0.00**.
 
-NexusDash was built to provide a resilient, self-healing, polyglot architecture solving each of these challenges in production.
+### B. Deep Engineering Problems Solved in the Codebase
+1. **Disjoint Multi-File Merge Destruction (Null Propagation)**: Naive concatenation (`axis=0`) on datasets with disjoint columns caused half of the merged table to fill with `null` values. Solved by building a 3-mode schema fusion engine supporting relational outer key joins (`merge`), modulo-padded horizontal feature merging (`columns`), and vertical row unions (`concat`).
+2. **AI Agent Model Disconnection During Live Inference**: Previously, models trained by the Autonomous AI Agent lived only transiently in variables or expected engineered `_div_` / `_log1p` columns missing from user single-row inputs, causing inference failures. Solved by persisting `models/model.pkl`, `models/encoders.pkl`, and standardized `models/metadata.json` to disk and synthesizing ratio/log features dynamically on-the-fly during prediction.
+3. **Recharts SVG Zero-Height Collapse**: Dynamic widgets inside `react-grid-layout` rendered invisible (`0px` height) or threw child validation errors from conditional booleans inside `<ResponsiveContainer>`. Solved via `min-h-[170px]` containers, flexbox KPI decoupling, and single-element `renderWidgetChart(widget)` factory wrapping.
+4. **Render Free-Tier Cold-Start Timeouts & Upload Field Mismatches**: Cold starts exceeded Axios's old 15s default timeout (`ECONNABORTED`), and single-file uploads failed on field name mismatches (`file` vs `files`). Solved by scaling Axios cold-start timeouts to `120,000ms` (and `600,000ms` for AutoML), adding automatic exponential backoff retries on `/data/state`, and normalizing single/multi-file upload handling.
+5. **Global Mutable State Cross-User Overwrites**: A single module-level `active_df` allowed one session's upload to overwrite another user's work. Solved with `contextvars.ContextVar` + thread-safe `SessionState` registry keyed by `X-Session-ID` with 2-hour TTL eviction.
+6. **Ephemeral JSON User File Fragility**: `server/models/users.json` risked corruption and loss across restarts. Solved by migrating authentication storage to persistent indexed SQLite (`node:sqlite` in `server/models/users.db`) with automatic migration of existing accounts.
 
 ---
 
 ## 3. Main Objectives
 
-| Objective | Target Specification | Achieved Metric / Status |
+| Objective | Specification | Implementation Status |
 | :--- | :--- | :--- |
-| **End-to-End AutoML Automation** | Run profiling, cleaning, feature synthesis, multi-model evaluation, and reporting under 60s | **Implemented & Verified** (sub-15s on 5k subsampled arena) |
-| **Resilient Schema Combination** | Preserve 100% of features across disjoint datasets without null-row dropping | **Implemented & Verified** (Horizontal Padded & Outer Join engines) |
-| **Real-Time Visualization Reliability** | Guarantee 0 chart collapses and 0 rendering crashes on dynamic schema changes | **Implemented & Verified** (12-col min-height container architecture) |
-| **Scalable Multi-Service Routing** | Zero data loss during long-running training jobs (>2 minutes) | **Implemented & Verified** (600,000ms Axios/Proxy connection tuning) |
-| **Data Privacy & Hygiene** | Automatic PII pattern masking and ephemeral upload disk pruning | **Implemented & Verified** (Hourly cleanup worker + Regex PII masking) |
+| **1-Click Autonomous AutoML + Tuning** | Profile, clean, synthesize features, benchmark 4 models, tune champion via Optuna, & generate dashboard | **Implemented & Verified** (with 5k tournament subsampling + 10-trial Optuna TPE) |
+| **Industrial Batch & Explainable Inference** | Single-row + chunked CSV/Excel batch scoring, column mapping, SHAP explainability, & probability threshold control | **Implemented & Verified** (`ml.py` + `ModelPrediction.jsx`) |
+| **Resilient Multi-File Schema Fusion** | Merge disjoint/shared datasets cleanly with zero dropped columns or null-row pollution | **Implemented & Verified** (`merge`, modulo-padded `columns`, `concat`) |
+| **Visual DB Explorer & Out-of-Core SQL** | Introspect tables/columns visually and run vectorized SQL analytics on large data | **Implemented & Verified** (`db.py`, `DatabaseModal.jsx`, `analytics_engine.py`) |
+| **Data Observability, Drift & Privacy** | PSI + KS-test statistical drift checks, Parquet time-travel snapshots, & 1-click PII masking | **Implemented & Verified** (`analytics_engine.py`, `utils.py`, `data.py`) |
+| **Zero-Cost Self-Hosted Architecture** | Full operation using free FOSS libraries and local Docker Compose with optional free-tier LLMs | **Implemented & Verified** (`docker-compose.yml`, `FREE_RESOURCES.md`) |
 
 ---
 
-## 4. Technology Stack Analysis
+## 4. Technology Stack & 100% Free Open-Source (FOSS) Audit
 
-Every technology listed below is verified in the active codebase:
+Every dependency in NexusDash is verified in `client/package.json`, `server/package.json`, `package.json`, and `data_engine/requirements.txt`. All run locally at **\$0.00 cost**.
 
-```
-nexusdash-
-├── client/           # React 19 + Vite 7 + Tailwind CSS v4 + Recharts 3
-├── server/           # Node.js 18+ + Express 5 + Multer + Axios
-└── data_engine/      # Python 3.11 + FastAPI + Pandas + Scikit-Learn + PyArrow + SQLite
-```
+### 4.1 Frontend Layer (`client/`)
+- **React 19 (`react`, `react-dom` v19.2.0)**: Modular SPA with lazy route splitting (`client/src/App.jsx`), React Context (`AuthContext`, `DataContext`, `ToastContext`), and `GlobalErrorBoundary`.
+- **Vite 7 (`vite` v7.2.4)**: Sub-second HMR bundler and tree-shaken production builds (`client/vite.config.js`).
+- **Tailwind CSS v4 (`tailwindcss` v4.1.18)**: Responsive utility-first styling across studio, mission control, and dashboard views.
+- **Recharts (`recharts` v3.6.0) & React Grid Layout (`react-grid-layout` v2.2.2)**: Interactive 12-column draggable/resizable SVG chart widgets.
+- **jsPDF (`jspdf` v4.0.0) & html-to-image (`html-to-image` v1.11.11)**: Client-side high-DPI multi-page Executive PDF generation (`ReportGenerator.jsx`, `AutonomousAgent.jsx`).
+- **Lucide React (`lucide-react` v0.562.0) & Axios (`axios` v1.13.2)**: Iconography and resilient HTTP client with JWT interceptors.
 
-### 4.1 Frontend Layer
-- **React 19 (`react`, `react-dom` v19.2.0)**:
-  - *Usage*: Core UI component hierarchy, hook-based state management, lazy routing (`client/src/App.jsx`).
-  - *Rationale*: Concurrent rendering features, optimized reconciliation, robust ecosystem.
-- **Vite 7 (`vite` v7.2.4)**:
-  - *Usage*: High-performance client bundler with Hot Module Replacement (`client/vite.config.js`).
-  - *Rationale*: Near-instant cold start, sub-second HMR, and tree-shaken production rollup builds.
-- **Tailwind CSS v4 (`@tailwindcss/postcss`, `tailwindcss` v4.1.18)**:
-  - *Usage*: Modern utility-first styling with responsive breakpoints across all dashboard views.
-- **Recharts (`recharts` v3.6.0)**:
-  - *Usage*: Responsive SVG charting (Area, Bar, Line, Scatter, Pie, Radar) in `CustomDashboard.jsx`, `EDA.jsx`, and `SmartCharts.jsx`.
-- **React Grid Layout (`react-grid-layout` v2.2.2)**:
-  - *Usage*: Draggable, resizable 12-column dashboard layout system (`CustomDashboard.jsx`).
-- **Lucide React (`lucide-react` v0.562.0)**:
-  - *Usage*: Unified icon design system throughout navigation, status badges, and telemetry streams.
+### 4.2 API Gateway Layer (`server/`)
+- **Node.js 18+/22+ & Express 5 (`express` v5.2.1)**: Reverse-proxy orchestrator, CORS, Gzip (`compression` v1.8.1), 50MB JSON body parsing, request/audit logging (`server/index.js`).
+- **Persistent Authentication (`node:sqlite`, `bcryptjs` v2.4.3, `jsonwebtoken` v9.0.2)**: Zero-dependency persistent SQLite user store (`server/utils/authDb.js`) backed by adaptive bcrypt password hashing and 24h HMAC-SHA256 JWT tokens.
+- **Multer (`multer` v2.0.2) & `form-data`**: Streaming multipart file ingestion up to 100MB and multi-part forwarding to FastAPI (`uploadController.js`, `dataController.js`).
+- **Automated Hygiene Daemon (`server/utils/fileCleanup.js`)**: Runs every 10 minutes to evict temporary upload files older than `FILE_RETENTION_HOURS` (default 30 min in scheduler / 24h configurable in manual endpoint).
 
-### 4.2 Backend Gateway Layer
-- **Node.js 18+ & Express 5 (`express` v5.2.1)**:
-  - *Usage*: Central API Gateway, authentication middleware, file ingestion controller, request auditor (`server/index.js`).
-  - *Rationale*: Non-blocking asynchronous I/O ideal for multipart streaming and reverse-proxy orchestration.
-- **Multer (`multer` v2.0.2)**:
-  - *Usage*: Disk storage handler for multipart uploads up to 100MB (`server/controllers/uploadController.js`).
-- **Axios (`axios` v1.13.2)**:
-  - *Usage*: Internal HTTP client proxying requests from Node.js Gateway to Python Data Engine with resilient 600s timeouts (`server/controllers/dataController.js`).
-- **JSON Web Tokens (`jsonwebtoken` v9.0.2) & Bcrypt (`bcryptjs` v2.4.3)**:
-  - *Usage*: Stateless token verification and password salt hashing (`server/middleware/authMiddleware.js`, `server/utils/authUtils.js`).
-- **Compression (`compression` v1.8.1)**:
-  - *Usage*: Gzip compression middleware reducing payload transfer sizes for large JSON responses.
+### 4.3 Python Data & ML Engine (`data_engine/`)
+- **Python 3.11+ / FastAPI / Uvicorn**: High-speed asynchronous REST + SSE API on port `8000` (`data_engine/app/main.py`).
+- **Pandas & NumPy**: DataFrame manipulation, multi-encoding CSV delimiter sniffing, median/mode imputation, IQR outlier capping, and vectorized transformations.
+- **Scikit-Learn & SciPy (`scipy>=1.11.0`)**: Supervised/unsupervised models (Random Forest, Gradient Boosting, Logistic Regression, Ridge, Lasso, Decision Tree, SVM, KNN, Naive Bayes, KMeans), preprocessing (`LabelEncoder`, `StandardScaler`), and two-sample Kolmogorov-Smirnov drift testing.
+- **SHAP (`shap>=0.44.0`)**: Local individual prediction explainability via `TreeExplainer`, `LinearExplainer`, or `Explainer` with analytical fallback (`ml.py`).
+- **Optuna (`optuna>=3.5.0`)**: Bayesian TPE hyperparameter optimization (`agent_service.py` Stage 4b) with `RandomizedSearchCV` fallback.
+- **DuckDB (`duckdb>=0.10.0`) & Polars (`polars>=0.20.0`)**: Out-of-core vectorized SQL query execution (`analytics_engine.py`) with in-memory SQLite fallback.
+- **SQLAlchemy, PyMongo, OpenPyXL, PyArrow**: Live relational/NoSQL DB inspection & ingestion (PostgreSQL, MySQL, SQLite, MongoDB), Excel `.xlsx`/`.xls` parsing, and compressed `.parquet` micro-snapshots.
 
-### 4.3 Python Data Engine Layer
-- **Python 3.11+ & FastAPI (`fastapi`, `uvicorn`)**:
-  - *Usage*: High-performance asynchronous REST API running data science workloads on port 8000 (`data_engine/app/main.py`).
-  - *Rationale*: Native C-extension bindings, Pydantic schema validation, and high execution speed for matrix computation.
-- **Pandas (`pandas`) & NumPy (`numpy`)**:
-  - *Usage*: In-memory DataFrame transformations, schema alignment, type inference, delimiter sniffing (`data_engine/app/api/routers/data.py`).
-- **Scikit-Learn (`scikit-learn`)**:
-  - *Usage*: Machine learning algorithms (RandomForest, GradientBoosting, Ridge/Lasso, DecisionTrees), preprocessing (LabelEncoder, StandardScaler, PolynomialFeatures), and metrics calculation (`data_engine/app/api/routers/ml.py`, `data_engine/app/services/agent_service.py`).
-- **PyArrow (`pyarrow`)**:
-  - *Usage*: Fast columnar Parquet serialization for dataset snapshots (`data_engine/app/services/utils.py`).
-- **SQLite 3 (`sqlite3`, `metadata.db`)**:
-  - *Usage*: Embedded ACID metadata repository tracking datasets, run histories, contracts, feature stores, and saved dashboards (`data_engine/metadata_store.py`).
-- **SQLAlchemy (`sqlalchemy`) & PyMongo (`pymongo`)**:
-  - *Usage*: Live external database connection adapters for SQL dialects and MongoDB (`data_engine/app/api/routers/db.py`).
-
-### 4.4 External AI & LLM Integrations
-- **Google Gemini API (`@google/genai` v2.9.0 / `server/utils/gemini.js`)**:
-  - *Usage*: Natural language data interrogation, automated narrative insight generation, and executive takeaway synthesis with race-condition fallback timeouts.
-- **Groq Cloud API (`server/utils/groq.js`)**:
-  - *Usage*: Ultra-low latency LLaMA 3 inference alternative for interactive conversational queries.
+### 4.4 AI / LLM Integrations (Optional with Deterministic Fallbacks)
+- **Groq Cloud API (`server/utils/groq.js`)** & **Google Gemini (`@google/genai`, `server/utils/gemini.js`)**: Used optionally for AI chat and a 6-second non-blocking race (`Promise.race`) to enrich the Autonomous Agent's executive summary (`agentController.js`). If API keys are absent or quotas fail, the platform gracefully uses deterministic statistical narrative synthesis and mock fallbacks (`getMockResponse`), so core ML and analytics never break.
 
 ---
 
-## 5. System Architecture & Request Lifecycle
+## 5. System Architecture & How the Project Works
 
-NexusDash utilizes a **Decoupled Three-Tier Polyglot Architecture**:
+NexusDash operates as a **Decoupled Three-Tier Polyglot Architecture**:
 
-```
-[ Client: React 19 / Vite SPA ]
-             │ (HTTP / JSON / Multipart)
-             ▼
-[ Gateway: Node.js / Express 5 ]  ◄── Authenticates, Logs, Manages Uploads & Spawns Python
-             │ (Reverse Proxy / Axios 600s)
-             ▼
-[ Brain: Python FastAPI Data Engine ] ◄── In-Memory DataFrames, Scikit-Learn & SQLite Metadata
-```
+1. **Presentation Layer (React 19 SPA — Port 5173)**:
+   - Manages user auth tokens (`localStorage` + auto-demo admin login in `AuthContext.jsx`), dataset session metadata (`sessionStorage` in `DataContext.jsx`), and interactive pages (Data Load, Data Clean, Feature Engineering, EDA, Model Studio, Model Prediction, Autonomous Agent, Workflow, Custom Dashboard).
+2. **Gateway & Orchestration Layer (Node.js / Express 5 — Port 5001)**:
+   - Acts as the single external entry point for API calls (`/api/*`), verifies JWT tokens (`authMiddleware.js`), appends audit records to `server/audit.log` (`auditLogger.js`), validates uploaded files against directory traversal (`path.resolve()`), and forwards analytics requests to FastAPI (`http://127.0.0.1:8000`).
+   - When `SPAWN_PYTHON=true` (used inside unified Render/Docker builds), `server/index.js` spawns `uvicorn app.main:app` as a managed child process and monitors its stdout/stderr logs in a 5,000-character buffer exposed at `/api/health` and `/api/debug/logs`.
+3. **Compute & Storage Layer (Python FastAPI Data Engine — Port 8000)**:
+   - Middleware in `data_engine/app/main.py` binds each request's `X-Session-ID` header into `state.current_session_id`, isolating active DataFrames, history/redo stacks, trained models, and label encoders per session.
+   - Persists operational metadata, run hashes, data contracts, feature definitions, and dashboard blueprints in SQLite (`metadata.db`), compressed dataset snapshots in `data_engine/snapshots/*.parquet`, and trained model artifacts in `data_engine/models/` (`model.pkl`, `encoders.pkl`, `metadata.json`).
 
-### Complete Request Lifecycle (e.g., Autonomous Agent Execution)
-1. **User Action**: The client triggers `runAutonomousAgent()` from `AutonomousAgent.jsx`.
-2. **Client Dispatch**: `client/src/services/api.js` attaches JWT Bearer token and dispatches `POST /api/agent/run` with a 600,000ms timeout.
-3. **Gateway Ingestion & Security**:
-   - `server/middleware/authMiddleware.js` verifies the JWT signature and extracts user identity.
-   - `server/middleware/auditLogger.js` records an immutable audit log entry in `server/audit.log`.
-   - `server/controllers/agentController.js` proxies the payload to `http://127.0.0.1:8000/agent/run`.
-4. **Data Engine Execution**:
-   - `data_engine/app/api/routers/agent.py` retrieves the active in-memory DataFrame from `state.py`.
-   - `data_engine/app/services/agent_service.py` executes the 6-stage AutoML pipeline:
-     - Imputes nulls, strips leakage columns, caps outliers.
-     - Subsamples large datasets to 5,000 rows for the multi-model tournament arena.
-     - Evaluates candidate models, computes feature attribution.
-     - Generates a custom 12-column dashboard layout and persists it to SQLite `dashboards` table.
-5. **LLM Enrichment & Fallback**:
-   - Node Gateway intercepts the Python response and initiates a `Promise.race()` with Gemini/Groq (6s timeout) to generate a concise 2-sentence executive brief.
-6. **Client Hydration**: React receives the structured JSON response, transitions the mission-control terminal to `Completed`, updates the global `DataContext`, and routes the user to `CustomDashboard.jsx`.
+### End-to-End Request Lifecycle (How Data Flows Through NexusDash)
+1. **Ingestion**: User drags one or multiple CSV/Excel/ZIP files into `DataLoad.jsx` (or connects PostgreSQL/MySQL/SQLite/MongoDB via `DatabaseModal.jsx`). Express Multer saves uploads to `server/uploads/` and calls `POST /load`. Python sniffs delimiters/encodings, applies schema fusion if multiple files are present, stores the DataFrame in session state, saves an initial `.parquet` snapshot, and logs the run in `metadata.db`.
+2. **Profiling, Cleaning & Governance**: User inspects EDA distributions, correlations, data quality scores, PII scan results (`scan-pii`), or PSI/KS data drift (`GET /drift`). Every clean/mask/feature action pushes a snapshot onto the undo stack and writes a new Parquet file.
+3. **Autonomous AI Agent Execution**: User clicks launch in `AutonomousAgent.jsx` (`POST /api/agent/run` or async `POST /api/data/jobs/submit`). Python executes Stages 1–6 (Profiling $\rightarrow$ Cleaning $\rightarrow$ Feature Synthesis $\rightarrow$ 4-Model Tournament + Optuna Tuning $\rightarrow$ Model Persistence & Drivers $\rightarrow$ 8-Widget Dashboard Synthesis), saves `model.pkl` + `encoders.pkl` + `metadata.json`, updates active state, and returns the payload. Node optionally enriches the brief via Groq/Gemini within 6s.
+4. **Live Prediction & Explainability**: Navigating to `ModelPrediction.jsx` fetches `GET /model/metadata` and pre-fills inputs.
+   - *Single Row*: Submits features to `/model/predict` (synthesizing missing ratio/log features automatically) and `/model/explain_prediction` (computing SHAP values), while letting the user adjust the classification probability threshold slider client-side.
+   - *Batch File*: Uploads a CSV/Excel file to `/model/predict_batch`, maps any mismatched column names, runs chunked scoring (`20,000` rows/chunk), views distribution summaries & 25-row preview, and downloads the scored CSV via `/model/download_batch/{batch_id}`.
+5. **Custom Dashboards & PDF Reporting**: Users customize widgets on the 12-column responsive grid (`CustomDashboard.jsx`), switch datasets dynamically via `DatasetScopeBar.jsx`, run DuckDB SQL queries, and export paginated Executive PDFs via `ReportGenerator.jsx`.
 
 ---
 
@@ -157,240 +142,203 @@ NexusDash utilizes a **Decoupled Three-Tier Polyglot Architecture**:
 
 ```mermaid
 flowchart TD
-    subgraph Frontend["Client Layer (React 19 + Vite + Tailwind CSS)"]
-        UI["SPA Interface (App.jsx)"]
-        Context["DataContext & AuthContext"]
-        AgentUI["AutonomousAgent.jsx (Mission Control)"]
-        DashUI["CustomDashboard.jsx (12-Col Responsive Grid)"]
-        LoadUI["DataLoad.jsx (Schema Fusion Modal)"]
-        ApiModule["services/api.js (Axios Instance: 600s Timeout)"]
-        
-        UI --> Context
-        Context --> AgentUI
-        Context --> DashUI
-        Context --> LoadUI
-        AgentUI --> ApiModule
-        DashUI --> ApiModule
-        LoadUI --> ApiModule
+    subgraph Client["Frontend Layer (React 19 + Vite 7 + Tailwind CSS v4)"]
+        App["App.jsx (Lazy Routes + ProtectedRoute)"]
+        Ctx["AuthContext & DataContext"]
+        LoadUI["DataLoad.jsx + DatabaseModal.jsx (Schema Explorer)"]
+        AgentUI["AutonomousAgent.jsx (6-Stage Mission Control)"]
+        PredUI["ModelPrediction.jsx (Single, Batch CSV/XLSX, SHAP, Threshold)"]
+        DashUI["CustomDashboard.jsx (12-Col Grid + ReportGenerator PDF)"]
+        Api["services/api.js (Axios 120s-600s Timeout + Backoff Retry)"]
+
+        App --> Ctx
+        Ctx --> LoadUI & AgentUI & PredUI & DashUI
+        LoadUI & AgentUI & PredUI & DashUI --> Api
     end
 
-    subgraph Gateway["Backend Gateway Layer (Node.js 18 + Express 5)"]
-        Index["server/index.js (Orchestrator)"]
-        AuthMid["authMiddleware.js (JWT Verification)"]
-        AuditMid["auditLogger.js (audit.log)"]
+    subgraph Gateway["API Gateway Layer (Node.js + Express 5 :5001)"]
+        ServerIdx["server/index.js (Orchestrator + SPAWN_PYTHON)"]
+        AuthMid["authMiddleware.js (JWT) & authDb.js (SQLite users.db)"]
+        Audit["auditLogger.js (server/audit.log)"]
         UploadCtrl["uploadController.js (Multer 100MB)"]
-        DataCtrl["dataController.js (Proxy Router)"]
-        AgentCtrl["agentController.js (LLM Enrichment)"]
-        CleanupDaemon["fileCleanup.js (Hourly Eviction Cron)"]
-        UploadDir["server/uploads/ (Disk Storage)"]
+        DataCtrl["dataController.js (Proxy + Traversal Check)"]
+        AgentCtrl["agentController.js (6s LLM Race)"]
+        Cleanup["fileCleanup.js (Auto Eviction Daemon)"]
 
-        ApiModule --> Index
-        Index --> AuthMid --> AuditMid
-        AuditMid --> UploadCtrl
-        AuditMid --> DataCtrl
-        AuditMid --> AgentCtrl
-        UploadCtrl --> UploadDir
-        CleanupDaemon -.->|Prunes Old Files| UploadDir
+        Api --> ServerIdx
+        ServerIdx --> AuthMid --> Audit
+        Audit --> UploadCtrl & DataCtrl & AgentCtrl
+        Cleanup -.->|Prunes Expired Files| UploadCtrl
     end
 
-    subgraph DataEngine["Data Engine Layer (Python 3.11 + FastAPI)"]
-        FastAPIApp["data_engine/app/main.py (Port 8000)"]
-        DataRouter["routers/data.py (Sniffer & Fusion)"]
-        AgentRouter["routers/agent.py"]
-        AgentService["services/agent_service.py (AutoML Core v2.5)"]
-        MLRouter["routers/ml.py (Scikit-Learn Trainers)"]
-        DBRouter["routers/db.py (SQLAlchemy & PyMongo)"]
-        StateStore["core/state.py (Active In-Memory DataFrame)"]
-        MetaStore["metadata_store.py (SQLite: metadata.db)"]
-        SnapshotDir["data_engine/snapshots/ (*.parquet)"]
+    subgraph Engine["Data & ML Engine (Python FastAPI :8000)"]
+        MainPy["app/main.py (Session Middleware: X-Session-ID)"]
+        SessionState["core/state.py (Thread-Safe Session Registry + ContextVar)"]
+        DataRouter["routers/data.py (Sniffer, 3-Mode Fusion, Clean, PII, Drift)"]
+        MLRouter["routers/ml.py (Train, Predict, Chunked Batch, SHAP Explain)"]
+        AgentSvc["services/agent_service.py (6-Stage AutoML + Optuna TPE)"]
+        AnalyticsSvc["services/analytics_engine.py (DuckDB SQL + PSI/KS Drift)"]
+        JobsRouter["routers/jobs.py (BackgroundTasks + SSE Stream)"]
+        DBRouter["routers/db.py (SQLAlchemy Introspect, Preview & Query)"]
+        EDARouter["routers/eda.py (Stats, Quality, KPI, Recommended Charts)"]
 
-        DataCtrl -->|HTTP /load, /clean| DataRouter
-        AgentCtrl -->|HTTP /agent/run| AgentRouter
-        DataCtrl -->|HTTP /train, /predict| MLRouter
-        DataCtrl -->|HTTP /connect_db| DBRouter
-
-        DataRouter --> StateStore
-        AgentRouter --> AgentService
-        AgentService --> StateStore
-        AgentService --> MetaStore
-        DataRouter --> SnapshotDir
-        DataRouter --> MetaStore
+        DataCtrl & AgentCtrl --> MainPy
+        MainPy --> SessionState
+        MainPy --> DataRouter & MLRouter & JobsRouter & DBRouter & EDARouter
+        MLRouter & AgentSvc --> SessionState
+        DataRouter --> AnalyticsSvc
     end
 
-    subgraph External["External Integrations"]
-        Gemini["Google Gemini 2.5 / Groq API"]
-        ExtDB[("PostgreSQL / MySQL / MongoDB / SQLite")]
+    subgraph Storage["Local Persistence & Optional External Services (Zero Mandatory Cost)"]
+        MetaDB[("data_engine/metadata.db (SQLite: Runs, Contracts, Features, Dashboards)")]
+        UsersDB[("server/models/users.db (SQLite Accounts)")]
+        Parquet[("snapshots/*.parquet & temp/scored/*.csv")]
+        Models[("data_engine/models/ (model.pkl, encoders.pkl, metadata.json)")]
+        ExtDB[("PostgreSQL / MySQL / SQLite / MongoDB")]
+        LLM["Optional Groq / Gemini API (6s Timeout Fallback)"]
 
-        AgentCtrl -.->|6s Fallback Race| Gemini
-        DBRouter -->|Live Query Sync| ExtDB
+        AuthMid --> UsersDB
+        DataRouter & AgentSvc --> MetaDB & Parquet
+        MLRouter & AgentSvc --> Models
+        DBRouter --> ExtDB
+        AgentCtrl -.-> LLM
     end
 ```
 
 ---
 
-## 7. Feature-by-Feature Technical Analysis
+## 7. Feature-by-Feature Technical Breakdown (Core + P0–P10)
 
-### 7.1 Autonomous AI Agent (AutoML Core v2.5)
-- **Status**: Implemented & Production-Verified
-- **Files**: `data_engine/app/services/agent_service.py`, `data_engine/app/api/routers/agent.py`, `client/src/pages/AutonomousAgent.jsx`
-- **Mechanism**:
-  1. *Stage 1: Deep Autonomous Profiling*: Analyzes data shapes, dtypes, missingness, cardinality, and infers target column and problem type (`regression` vs. `classification`).
-  2. *Stage 2: Self-Healing Data Cleaning*: Automatically imputes missing continuous values with median, categorical with mode, drops near-constant features, strips leakage columns matching target names, and clips extreme outliers via 1.5 $\times$ IQR.
-  3. *Stage 3: Feature Synthesis*: Generates interaction terms, log-transforms skewed distributions ($|skew| > 1.0$), and one-hot encodes low-cardinality nominals.
-  4. *Stage 4: Tournament Arena*: Subsamples to 5,000 rows if $N > 5000$, splits 80/20 train/test, and trains 4 algorithms in parallel:
-     - Regression: `RandomForestRegressor`, `GradientBoostingRegressor`, `Ridge`, `DecisionTreeRegressor`.
-     - Classification: `RandomForestClassifier`, `GradientBoostingClassifier`, `LogisticRegression`, `DecisionTreeClassifier`.
-     - Evaluates RMSE, R2, MAE, Accuracy, Precision, Recall, F1, ROC-AUC.
-  5. *Stage 5: Driver Attribution*: Computes permutation and Gini feature importances to rank top predictive factors.
-  6. *Stage 6: Executive Synthesis & Dashboard Generation*: Generates an 8-widget dashboard blueprint (4 KPI summary cards, 4 analytical charts) tailored to the target column and saves it to SQLite.
+> **Verification Note**: Every feature below distinguishes **Implemented** functionality from **Optional / Environment-Dependent** capabilities.
 
-### 7.2 Multi-Dataset Management & Schema Fusion
-- **Status**: Implemented & Production-Verified
-- **Files**: `data_engine/app/api/routers/data.py` (lines 115–234), `client/src/pages/DataLoad.jsx`, `server/controllers/dataController.js`
-- **Three Intelligent Fusion Modes**:
-  1. *Relational Key Join (`merge`)*: Automatically identifies shared ID/foreign key columns across datasets, applies outer join, and cleans redundant key artifacts.
-  2. *Horizontal Side-by-Side Padded Merge (`columns`)*: When merging datasets with disjoint schemas, columns are placed side-by-side with automatic suffix disambiguation (`_2`, `_3`). If row lengths differ, shorter datasets are cyclically padded using modulo index replication (`repeat_times = (max_len // len(d)) + 1`), guaranteeing zero null rows and total feature preservation.
-  3. *Vertical Row Union (`concat`)*: Stacks datasets sharing identical schemas.
-
-### 7.3 Custom & Adaptive Dashboards
-- **Status**: Implemented & Production-Verified
-- **Files**: `client/src/pages/CustomDashboard.jsx`, `client/src/components/SmartCharts.jsx`, `data_engine/metadata_store.py`
-- **Mechanism**:
-  - Utilizes a standard 12-column responsive grid layout (`cols={{ lg: 12, md: 6, sm: 2, xs: 1, xxs: 1 }}`).
-  - Resolves chart container collapse by enforcing `min-h-[170px]` and `h-full` so Recharts `ResponsiveContainer` receives non-zero SVG dimensions.
-  - Decoupled `KPIWidget` from `ResponsiveContainer` SVG tree into pure CSS flexboxes.
-  - Features `renderWidgetChart(widget)` to guarantee exactly one child element inside `ResponsiveContainer`, preventing Recharts boolean child rendering bugs.
-  - Type-safe aggregation processor (`processData`) supporting `sum`, `mean`, `count`, `min`, `max`, and numeric string sanitization.
-
-### 7.4 Live External Database Connector
-- **Status**: Implemented & Production-Verified
-- **Files**: `data_engine/app/api/routers/db.py`, `server/controllers/dataController.js`, `client/src/context/DataContext.jsx`
-- **Supported Engines**: PostgreSQL, MySQL, SQLite, MongoDB.
-- **Workflow**: User inputs connection string and SQL query (or MongoDB collection name and document limit). Data Engine executes the query via SQLAlchemy/PyMongo, maps the result into an active Pandas DataFrame, logs the registration in `metadata.db`, and triggers real-time dashboard re-hydration.
-
-### 7.5 Parquet Snapshot Versioning & Time-Travel
-- **Status**: Implemented & Production-Verified
-- **Files**: `data_engine/app/services/utils.py`, `data_engine/metadata_store.py`, `data_engine/app/api/routers/data.py`
-- **Mechanism**: Every data transformation (cleaning, engineering, filtering) serializes the DataFrame into a compressed `.parquet` file in `data_engine/snapshots/`. Metadata including row count, column count, timestamp, and SHA-256 schema hash is logged in SQLite. Users can view diffs or revert state with one click.
-
-### 7.6 PII Compliance Scanner & Masking
-- **Status**: Implemented & Production-Verified
-- **Files**: `server/controllers/dataController.js`, `data_engine/app/api/routers/data.py`
-- **Mechanism**: Scans dataset columns against regex patterns for Emails (`[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+`), SSNs (`\d{3}-\d{2}-\d{4}`), and Credit Card numbers (`\d{4}[- ]?\d{4}[- ]?\d{4}[- ]?\d{4}`). Provides one-click irreversible masking (`user***@domain.com`).
+| Feature | Status | Source Files | How It Works |
+| :--- | :--- | :--- | :--- |
+| **Autonomous AI Agent (v2.5 + Optuna)** | **Implemented** | `agent_service.py`, `agent.py`, `AutonomousAgent.jsx` | Runs 6 automated stages: (1) Profiling & target/task inference, (2) Self-healing imputation, leakage drop, deduplication & 1.5x IQR outlier capping, (3) Temporal split, `log1p` skew compression, bivariate ratio synthesis & `LabelEncoder`, (4) 5,000-row subsampled 4-model tournament + **Optuna 10-trial TPE Bayesian tuning** (with `RandomizedSearchCV` fallback), (5) Driver attribution & `.pkl`/`.json` persistence, (6) 8-widget dashboard blueprint saved to SQLite. |
+| **Batch CSV/Excel Prediction (P0)** | **Implemented** | `ml.py`, `dataRoutes.js`, `dataController.js`, `ModelPrediction.jsx` | Drag-and-drop `.csv`/`.xlsx`/`.xls` upload, client-side column schema inspection, interactive mapping for missing features, synthetic `_div_`/`_log1p` column synthesis, chunked inference (`20,000` rows/chunk), `predict_proba` confidence scoring, class distribution / regression summary cards, 25-row preview table, and scored CSV download. |
+| **Persistent SQLite Auth DB (P1)** | **Implemented** | `server/utils/authDb.js`, `server/utils/authUtils.js`, `authRoutes.js` | Built on Node 22's native `node:sqlite` (`server/models/users.db`) with unique email indexing, adaptive bcrypt hashing (with in-memory verification cache), automatic migration from `server/models/users.json` on startup, and default admin seeding. |
+| **SHAP Local Explainability (P2)** | **Implemented** | `ml.py` (`explain_prediction`), `ModelPrediction.jsx` | Computes per-prediction feature attributions using `shap.TreeExplainer` (tree ensembles), `shap.LinearExplainer` (linear/logistic), or `shap.Explainer`, gracefully falling back to standardized z-score $\times$ weight/coef attribution if SHAP fails for an algorithm. Displays base value and top positive/negative drivers. |
+| **Optuna Hyperparameter Tuning (P3)** | **Implemented** | `agent_service.py` (Stage 4b) | Automatically optimizes the crowned tournament champion for 10 Bayesian TPE trials (12s budget, 3-fold CV on training benchmark slice only to avoid test leakage), comparing baseline vs. tuned metrics and retaining whichever performs best. |
+| **Multi-Tenant Session State (P4)** | **Implemented** | `data_engine/app/core/state.py`, `data_engine/app/main.py` | Isolates DataFrames, undo/redo stacks, trained models, encoders, and action history per `X-Session-ID` header via thread-safe `SessionState` dict + `ContextVar`, pruning sessions idle > 2 hours. *Note*: Uses in-process memory registry (`state.py`); Redis session serialization is configured in `docker-compose.yml` env vars for future multi-worker scaling rather than active Redis DataFrame caching. |
+| **Async Jobs & SSE Streaming (P5)** | **Implemented** | `data_engine/app/api/routers/jobs.py`, `dataController.js`, `api.js` | `POST /jobs/submit` dispatches agent/training tasks to FastAPI `BackgroundTasks` bound to the caller's session ID and returns HTTP 200 with a `job_id`. `GET /jobs/{job_id}/stream` streams Server-Sent Events (`text/event-stream`) every 0.5s with live logs & progress percentages. *Note*: Uses FastAPI `BackgroundTasks` rather than Celery worker daemons for zero-setup lightweight execution. |
+| **DuckDB / Polars SQL Analytics (P6)** | **Implemented** | `data_engine/app/services/analytics_engine.py`, `data.py` | `POST /query/sql` executes SQL directly against the active DataFrame (`dataset` or `df` view) or file path via DuckDB vectorized zero-copy execution, with automatic fallback to in-memory SQLite. |
+| **Data Drift Detection (P7)** | **Implemented** | `analytics_engine.py`, `data.py` (`GET /drift`) | Computes **Population Stability Index (PSI)** across 10 quantile bins and **Kolmogorov-Smirnov 2-sample test (`scipy.stats.ks_2samp`)** comparing active numeric distributions against baseline history/Parquet snapshots, classifying drift as `none`, `moderate` ($PSI \ge 0.10$), or `significant` ($PSI \ge 0.25$). |
+| **Visual Database Schema Explorer (P8)** | **Implemented** | `db.py`, `DatabaseModal.jsx`, `DataLoad.jsx` | Supports SQLite, PostgreSQL, MySQL schema introspection (`POST /db/introspect` via SQLAlchemy `inspect`) and MongoDB queries. Displays expandable table trees, column data types, primary key badges, row counts, 15-row table preview (`POST /db/preview_table`), SQL editor, and 1-click built-in local SQLite demo. |
+| **Executive PDF Reports (P9)** | **Implemented** | `ReportGenerator.jsx`, `AutonomousAgent.jsx`, `CustomDashboard.jsx` | Dynamically lazy-loads `jspdf` + `html-to-image`, captures high-DPI PNG (`pixelRatio: 2`), paginates cleanly across multi-page A4 PDFs, and stamps headers, timestamps, and `Page X of Y` footers. |
+| **Classification Threshold Slider (P10)** | **Implemented** | `ModelPrediction.jsx` | Interactive slider (`0.10` to `0.90`, step `0.01`) on classification result cards that recalculates effective prediction from posterior `probability` without retraining and explains sensitivity vs. specificity trade-offs. |
+| **Multi-File Schema Fusion** | **Implemented** | `data.py` (`load_data`), `DataLoad.jsx`, `DatasetScopeBar.jsx` | Combines multiple uploaded files via Relational Outer Join (`merge`), Horizontal Modulo-Padded Merge (`columns`), or Vertical Row Union (`concat`), with automatic column deduplication suffixes. |
+| **Parquet Time-Travel & Data Clean** | **Implemented** | `data.py`, `utils.py`, `metadata_store.py`, `DataClean.jsx` | Supports `dropna`, `fillna`, deduplication, renaming, outlier handling, undo/redo stacks (up to 10 snapshots), CSV export, and PyArrow `.parquet` disk snapshots logged with schema hashes. |
+| **Manual ML Studio & Driver Analysis** | **Implemented** | `ml.py` (`/train`, `/analyze/drivers`), `Model.jsx` | Lets users manually choose features, target, problem type (`regression`, `classification`, `clustering` via KMeans), and compare 12+ Scikit-Learn models with confusion/classification reports and feature weights. |
+| **EDA, Auto-KPI & Feature Engineering** | **Implemented** | `eda.py`, `data.py`, `kpi_engine.py`, `EDA.jsx`, `FeatureEngineering.jsx` | Descriptive stats, Pearson correlation matrix, 10-bin histograms, top categorical counts, box plot quartiles, smart KPI auto-detection, formula evaluation (`df.eval`), quantile/threshold flags, binning, interactions, PCA, variance/correlation feature selection, and Feature Store versioning. |
+| **PII Scanner & Masking** | **Implemented** | `data.py`, `dataController.js` | Regex scanning for emails, SSNs, and credit cards with 1-click irreversible masking (`scan-pii`, `mask-data`). |
+| **No-Code Workflow & Notebooks** | **Implemented** | `Workflow.jsx`, `data.py`, `dataController.js` | Visual workflow builder and pipeline execution history inspection (`/pipeline`, `/notebook`, `/query/builder`). |
 
 ---
 
 ## 8. Backend Engineering & Microservices Orchestration
 
-### 8.1 Process Orchestration (`SPAWN_PYTHON`)
-In containerized and local deployments, the Node.js process acts as the master supervisor (`server/index.js`). When `SPAWN_PYTHON=true`, it automatically executes `child_process.spawn()`:
-```javascript
-const pythonProcess = spawn(pythonCmd, ['-m', 'uvicorn', 'app.main:app', '--host', '0.0.0.0', '--port', '8000'], {
-    cwd: pythonCwd,
-    env: { ...process.env, PYTHONUNBUFFERED: '1' }
-});
-```
-Standard output and standard error are captured into a rolling 5,000-character ring buffer accessible via `/api/debug/logs` and the `/api/health` heartbeat endpoint.
+### 8.1 Unified Process Supervision (`SPAWN_PYTHON`)
+In production (`Dockerfile` / Render), Node.js (`server/index.js`, lines 50–95) acts as PID 1 supervisor:
+- Checks for `data_engine/venv/bin/python`, falling back to `PYTHON_PATH` or `python`.
+- Spawns `uvicorn app.main:app --host 0.0.0.0 --port 8000` with `PYTHONUNBUFFERED=1`.
+- Captures stdout/stderr into a 5,000-character rolling buffer surfaced via `GET /api/health` (transitioning status to `degraded` if Python disconnects) and `GET /api/debug/logs`.
 
-### 8.2 Timeout Scaling & Gateway Resilience
-Data science workflows often exceed standard HTTP proxy timeouts (30–60s). NexusDash scales timeouts across all network hops:
-- Client Axios instance: `timeout: 180000ms` (standard), `600000ms` (training/AutoML).
-- Gateway Axios proxy: `timeout: 300000ms` (load/clean), `600000ms` (AutoML/Agent).
-- Express body parsers: `limit: '50mb'` for large JSON array payloads.
+### 8.2 Timeout Scaling & Resilient Proxying
+Long-running ML/AutoML requests routinely exceed standard 30s web timeouts:
+- **Client Axios (`client/src/services/api.js`)**: `120s` default for Render cold starts, `180s` for file uploads, `300s` for batch prediction & `/data/load`, `600s` for Autonomous Agent runs. Includes automatic exponential-backoff retry in `DataContext.jsx` on initial `getState` load.
+- **Node Gateway (`server/controllers/dataController.js`, `agentController.js`)**: Mirrors `300s`/`600s` timeouts and uses `express.json({ limit: '50mb' })`.
 
-### 8.3 Directory Traversal Prevention
-To prevent local file inclusion (LFI) attacks when clients specify file paths for loading:
-```javascript
-const resolvedPath = path.resolve(file_path);
-if (!resolvedPath.startsWith(uploadDir)) {
-    return res.status(403).json({ error: 'Access denied: File must reside in uploads directory' });
-}
-```
+### 8.3 Model Persistence & On-the-Fly Synthetic Feature Inference
+When `agent_service.py` (lines 890–925) or `ml.py` (`/train`, lines 317–331) completes training:
+- It saves `models/model.pkl`, `models/encoders.pkl` (`LabelEncoder` map for features & target), and unified `models/metadata.json` (`features`, `target`, `type`, `is_classifier`, `feature_types`).
+- During `/model/predict`, `/model/predict_batch`, and `/model/explain_prediction`, if an incoming record lacks synthetic columns created during AutoML (e.g., `colA_div_colB` or `colA_log1p`), `ml.py` computes them dynamically from raw inputs before encoding categories safely with fallback `0` for unseen labels and inverse-transforming target predictions back to readable class strings.
+
+### 8.4 Upload Flexibility & Security Guards
+- **Dual Field Upload (`uploadController.js`, `api.js`)**: Uses Multer `.any()` up to 100MB, accepting CSV, XLSX, XLS, and ZIP. The frontend sends `'file'` for single-file uploads (backwards compatible with `single('file')` backends) and `'files'` for multi-file uploads with sequential upload fallback if needed.
+- **Directory Traversal Guard (`dataController.js`)**: Validates all `file_path` / `file_paths` inputs with `path.resolve(fp).startsWith(uploadDir)` before forwarding to Python, returning `403 Forbidden` on traversal attempts.
+- **Batch ID Sanitization (`ml.py`)**: Enforces `^[a-zA-Z0-9\-]+$` regex validation on `batch_id` before serving CSV downloads from `temp/scored/`.
 
 ---
 
 ## 9. Frontend Engineering & Visual Resilience
 
-### 9.1 Recharts ResponsiveContainer Zero-Height Collapse Fix
-In `CustomDashboard.jsx`, Recharts' `ResponsiveContainer` checks whether parent container dimensions are valid (`width > 0 && height > 0`). In dynamic grid libraries like `react-grid-layout`, child elements default to height 0px before mounting, causing the chart to render `null`.
-*Solution*: Every chart widget container enforces:
-```html
-<div className="w-full h-full min-h-[170px] overflow-hidden">
-    <ResponsiveContainer width="100%" height="100%">
-        {renderWidgetChart(widget)}
-    </ResponsiveContainer>
-</div>
-```
-
-### 9.2 Elimination of Boolean Array Child Antipatterm
-Passing multiple conditional statements directly inside `<ResponsiveContainer>` produces an array of boolean flags (e.g., `[false, false, <BarChart />, false]`), violating Recharts' internal assumption of a single React element.
-*Solution*: Encapsulated all chart logic into `renderWidgetChart(widget)` which evaluates the widget type and returns strictly one React element.
-
-### 9.3 Type-Safe Data Aggregator (`processData`)
-Raw datasets frequently contain numeric values formatted as strings (e.g., `"$1,200.50"`, `"4.5 mins"`). The frontend aggregator sanitizes inputs:
-```javascript
-const rawVal = String(d[col]).replace(/[^0-9.-]/g, '');
-const num = parseFloat(rawVal);
-return isNaN(num) ? 0 : num;
-```
+1. **Zero-Height Collapse Prevention (`CustomDashboard.jsx`)**: Dynamic grid items in `react-grid-layout` initially mount at `0px` height, causing Recharts `ResponsiveContainer` to skip SVG rendering. Resolved by enforcing `min-h-[170px]` + `h-full` wrappers and extracting KPI cards out of `ResponsiveContainer` into CSS flex cards.
+2. **Single-Child Chart Contract (`renderWidgetChart`)**: Encapsulates chart type switching inside a dedicated helper so `<ResponsiveContainer>` always receives exactly one React element rather than an array containing boolean expressions.
+3. **Type-Safe Client Aggregator (`processData`)**: Strips non-numeric currency symbols/units (e.g. `"$1,200.50"`, `"4.5 mins"`) via regex before summing/averaging dashboard chart series so dirty real-world datasets render cleanly without `NaN`.
+4. **Static Asset Caching & Cold-Start Auto-Login**: `server/index.js` serves `client/dist/` with immutable 1-year `Cache-Control` headers for hashed Vite assets and `must-revalidate` for `index.html`. `AuthContext.jsx` synchronously decodes stored JWTs on mount and deduplicates concurrent auto-login calls for the demo workspace account.
+5. **Interactive Inference Suite (`ModelPrediction.jsx`)**: Features a unified tabbed interface:
+   - *Single Record Tab*: Dynamic text/numeric inputs pre-populated from Agent runs, prediction result card with posterior confidence badge, P10 Decision Threshold slider, and P2 "Why This Prediction?" SHAP contribution breakdown.
+   - *Batch Pipeline Tab*: Drag-and-drop CSV/Excel dropzone, instant header schema compatibility audit (matched vs. missing vs. extra chips), interactive column remapping dropdowns, live progress indicator, distribution stats, 25-row scored preview table, and CSV download.
 
 ---
 
 ## 10. Database Design & Metadata Schema
 
-NexusDash utilizes **SQLite 3 (`metadata.db`)** for persistent operational metadata and **PyArrow Parquet** for raw dataset snapshot storage.
+NexusDash uses **two embedded ACID SQLite 3 databases** locally (requiring zero external DB setup), **PyArrow Parquet** files for columnar dataset snapshots, and optional **PostgreSQL** via `docker-compose.yml` or external connectors.
 
-### 10.1 Entity-Relationship Diagram
+1. **`server/models/users.db` (`node:sqlite` — Authentication Store)**:
+   - Stores registered user accounts (`id`, normalized unique `email`, bcrypt `password`, `role`, `created_at`) indexed by `email`. Automatically imports and preserves existing records from `server/models/users.json`.
+2. **`data_engine/metadata.db` (`sqlite3` — Observability & Metadata Store)**:
+   - Tracks datasets, transformation runs, Parquet snapshot paths, data contracts, versioned features, and custom dashboard JSON layouts.
+
+### Entity-Relationship Diagram
 
 ```mermaid
 erDiagram
+    USERS {
+        TEXT id PK "Timestamp/UUID identifier"
+        TEXT email UK "Unique lowercase email (indexed)"
+        TEXT password "Bcrypt hash (10 salt rounds)"
+        TEXT role "admin | viewer | data_scientist"
+        TEXT created_at "ISO timestamp"
+    }
+
     DATASETS ||--o{ RUNS : "tracks"
     DATASETS ||--o| CONTRACTS : "governs"
     FEATURES ||--o{ FEATURE_VERSIONS : "versions"
-    
+
     DATASETS {
-        TEXT id PK "MD5 Hash of file path or source identifier"
-        TEXT name "Human-readable dataset name"
+        TEXT id PK "MD5 hash of source file path"
+        TEXT name "Filename or DB label"
         TEXT source_type "upload | database | sample"
         TIMESTAMP created_at "Registration timestamp"
     }
 
     RUNS {
-        INTEGER id PK "Auto-incrementing run counter"
+        INTEGER id PK "Auto-increment run ID"
         TEXT dataset_id FK "References DATASETS(id)"
-        INTEGER row_count "Total record count"
-        INTEGER col_count "Total attribute count"
-        TEXT schema_hash "MD5 of sorted (column, dtype) tuples"
-        TEXT columns_json "Serialized list of column names"
-        TEXT snapshot_path "Path to .parquet snapshot file"
-        TIMESTAMP timestamp "Execution timestamp"
+        INTEGER row_count "Total rows at snapshot"
+        INTEGER col_count "Total columns at snapshot"
+        TEXT schema_hash "MD5 of sorted (column, dtype) pairs"
+        TEXT columns_json "Serialized column list"
+        TEXT snapshot_path "Path to snapshots/*.parquet"
+        TIMESTAMP timestamp "Run execution time"
     }
 
     CONTRACTS {
         TEXT dataset_id PK "References DATASETS(id)"
-        TEXT contract_json "Expected types, bounds, null allowances"
-        TIMESTAMP updated_at "Last contract update"
+        TEXT contract_json "Expected schema bounds & rules"
+        TIMESTAMP updated_at "Last update timestamp"
     }
 
     FEATURES {
-        INTEGER id PK "Feature identifier"
-        TEXT name "Unique feature name"
-        TEXT description "Functional description"
-        TIMESTAMP created_at "Registration timestamp"
+        INTEGER id PK "Feature ID"
+        TEXT name UK "Unique engineered feature name"
+        TEXT description "Feature rationale"
+        TIMESTAMP created_at "Creation timestamp"
     }
 
     FEATURE_VERSIONS {
-        INTEGER id PK "Version identifier"
+        INTEGER id PK "Version ID"
         INTEGER feature_id FK "References FEATURES(id)"
-        TEXT version "Semantic version (e.g., v1.0)"
-        TEXT logic_code "Python transformation expression"
+        TEXT version "Semantic version tag"
+        TEXT logic_code "Formula or Python transformation logic"
         TIMESTAMP created_at "Creation timestamp"
     }
 
     DASHBOARDS {
-        TEXT id PK "Unique dashboard UUID / agent identifier"
+        TEXT id PK "Dashboard UUID / Agent run ID"
         TEXT name "Dashboard title"
-        TEXT layout_json "Full serialized 12-col grid widgets and layout"
+        TEXT layout_json "Serialized 12-col widgets & grid coordinates"
         TIMESTAMP updated_at "Last modification timestamp"
     }
 ```
@@ -399,268 +347,279 @@ erDiagram
 
 ## 11. Algorithms and Data Structures
 
-### 11.1 Subsampled Tournament Arena (AutoML)
-- **Problem**: Running $K$-fold cross-validation across 4 algorithms on $N > 100,000$ rows causes CPU timeout in web request threads.
-- **Algorithm**: Stratified / Uniform Tournament Subsampling:
-  $$\text{Sample Size} = \min(N, 5000)$$
-- **Complexity**:
-  - *Data Subsampling*: $\mathcal{O}(S)$ time, $\mathcal{O}(S \cdot M)$ space where $S=5000$, $M = \text{features}$.
-  - *Model Training*: $\mathcal{O}(K \cdot S \cdot M \cdot \log S)$ for ensemble trees, reducing training time from $\approx 120\text{s}$ to $< 4.5\text{s}$ while preserving relative ranking accuracy.
-
-### 11.2 Disjoint Schema Fusion & Modulo Padding
-- **Problem**: Merging two dataframes of different row counts ($N_1 \neq N_2$) horizontally without creating null gaps.
-- **Algorithm**:
-  $$R = \left\lfloor \frac{\max(N_1, N_2)}{\min(N_1, N_2)} \right\rfloor + 1$$
-  Concatenate replicated copies of the shorter dataframe and slice to $\max(N_1, N_2)$.
-- **Complexity**: $\mathcal{O}(\max(N_1, N_2) \cdot (M_1 + M_2))$ time and space.
-
-### 11.3 Multi-Encoding Delimiter Sniffing
-- **Algorithm**: Evaluates a $2048$-byte header slice across `['utf-8', 'latin1', 'cp1252', 'ISO-8859-1']`. Passes the sample to `csv.Sniffer().sniff(sample)` to extract delimiter, with fallback to regex whitespace extraction.
+1. **Subsampled Tournament Arena & Full-Data Refitting (`agent_service.py`)**:
+   - *Problem*: Training 4 ensemble algorithms on $>50,000$ rows blocks web workers and exhausts RAM/CPU.
+   - *Implementation*: Subsamples training split to $S = \min(N_{\text{train}}, 5000)$ for rapid multi-model benchmarking ($\mathcal{O}(S \cdot M \log S)$ for trees), selects the top-performing champion, and refits on full training partition (capped at 15,000 rows for memory safety).
+2. **Optuna Bayesian TPE Hyperparameter Search (`agent_service.py`)**:
+   - *Implementation*: Runs 10 Tree-structured Parzen Estimator (TPE) trials over 3-fold CV strictly on `X_train_bench` with a 12-second wall-clock budget, tuning algorithm-specific bounds (`n_estimators`, `max_depth`, `min_samples_split`, `learning_rate`, `alpha`, `C`). Falls back to `RandomizedSearchCV` if `optuna` is absent.
+3. **Modulo-Padded Horizontal Schema Fusion (`data.py`)**:
+   - *Implementation*: Computes pairwise schema overlap ratio (`len(intersection) / min(len(cols))`). When overlap $< 0.4$ in `auto` or `columns` mode, disambiguates duplicate column names (`col_2`) and cyclically repeats shorter DataFrames by $R = \lfloor N_{\max} / N_i \rfloor + 1$, slicing to $N_{\max}$ (`axis=1`), preserving all features with zero null gaps.
+4. **Multi-Encoding CSV Delimiter Sniffing (`data.py`)**:
+   - *Implementation*: Probes a 2048-byte prefix across `['utf-8', 'latin1', 'cp1252', 'ISO-8859-1']` with `csv.Sniffer().sniff()`, falling back to tab/whitespace auto-detection if a single column is parsed.
+5. **Statistical Data Drift Quantification (`analytics_engine.py`)**:
+   - *Population Stability Index (PSI)*: Computes 10 empirical quantile bins from baseline series, adds $10^{-4}$ smoothing to avoid $\log(0)$, and sums $\sum (p_{\text{curr}} - p_{\text{base}}) \cdot \ln(p_{\text{curr}} / p_{\text{base}})$. Time complexity: $\mathcal{O}(N \log N)$ due to percentile sorting on numeric series.
+   - *Kolmogorov-Smirnov Test*: Computes empirical CDF max distance $D$ and two-sided $p$-value via `scipy.stats.ks_2samp`.
+6. **Chunked Vectorized Batch Inference (`ml.py`)**:
+   - *Implementation*: Processes batch DataFrames in fixed `20,000`-row chunks (`iloc[start:end]`), keeping peak prediction array memory bounded regardless of total batch size while running vectorized `predict()` and `predict_proba()`.
+7. **Model-Adaptive SHAP & Analytical Attribution (`ml.py`)**:
+   - *Implementation*: Routes tree ensembles to `shap.TreeExplainer`, generalized linear/logistic models to `shap.LinearExplainer`, and other estimators to `shap.Explainer`, falling back to standardized deviation $\times$ tree importance / linear coefficient attribution when needed.
 
 ---
 
-## 12. Complete API Specification
+## 12. Complete API Documentation
 
-### Authentication & System Routes
-| Method | Route | Auth | Description |
+*(All `/api/data/*` and `/api/agent/*` routes require `Authorization: Bearer <token>` via Express `authMiddleware.js`.)*
+
+### A. Authentication & System Health (Node.js Gateway)
+| Method | Route | Purpose |
+| :--- | :--- | :--- |
+| `POST` | `/api/auth/register` | Create user account in persistent SQLite DB (`users.db`) |
+| `POST` | `/api/auth/login` | Validate credentials against SQLite & return 24h JWT |
+| `GET` | `/api/health` | Check Gateway + FastAPI connectivity & retrieve last 5k chars of Python logs |
+| `GET` | `/api/debug/logs` | Inspect buffered child-process stdout/stderr and active runtime env flags |
+| `POST` | `/api/cleanup` | Manually trigger retention cleanup on `server/uploads/` |
+
+### B. Upload, Loading, Cleaning & Governance (`dataRoutes.js` $\rightarrow$ FastAPI `data.py`)
+| Method | Route | Upstream Python Route | Description |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/api/auth/register` | Public | Register new user account with hashed password |
-| `POST` | `/api/auth/login` | Public | Authenticate user credentials and return signed JWT |
-| `GET` | `/api/health` | Public | Health status of Gateway, Python Engine connection, and logs |
-| `GET` | `/api/debug/logs` | Public | Returns recent 5000 chars of stdout/stderr from child process |
-| `POST` | `/api/cleanup` | Public/Admin | Triggers immediate eviction of files older than retention limit |
+| `POST` | `/api/upload` | Local Multer | Upload 1 (`file`) or many (`files`) CSV/Excel/ZIP files up to 100MB |
+| `POST` | `/api/upload/cleanup` | Local FS | Delete temporary session file (also called via `navigator.sendBeacon`) |
+| `POST` | `/api/data/load` | `POST /load` | Load single file or fuse multiple files (`merge`, `columns`, `concat`) |
+| `POST` | `/api/data/combine` | `POST /load` | Combine existing uploaded files with chosen fusion mode & join key |
+| `GET` | `/api/data/state` | `GET /state` | Get active session DataFrame summary, dtypes, missing counts & 50-row preview |
+| `POST` | `/api/data/clean` | `POST /clean` | Execute `dropna`, `fillna`, deduplication, drop/rename columns + save Parquet snapshot |
+| `POST` | `/api/data/undo` / `redo` | `POST /undo`, `/redo` | Time-travel rollback / redo across session DataFrame history stack |
+| `GET` | `/api/data/export` | `GET /export` | Stream active cleaned DataFrame as `cleaned_data.csv` |
+| `GET` | `/api/data/scan-pii` | `GET /scan_pii` | Regex scan for Emails, SSNs, and Credit Card patterns |
+| `POST` | `/api/data/mask-data` | `POST /mask_data` | Irreversibly mask identified PII columns |
+| `POST` | `/api/data/register` | `POST /register_dataset` | Register dataset in SQLite `metadata.db` |
+| `GET` | `/api/data/health/:id` | `GET /check_health` | Retrieve schema health history for registered dataset |
+| `POST` | `/api/data/contracts` & `validate-contract` | `POST /contracts`, `/validate_contract` | Save & validate dataset schema contracts |
+| `GET` | `/api/data/drift` | `GET /drift` | Calculate PSI & Kolmogorov-Smirnov drift metrics against baseline snapshot |
 
-### Data & Machine Learning Routes
-| Method | Route | Auth | Payload / Parameters | Response |
-| :--- | :--- | :--- | :--- | :--- |
-| `POST` | `/api/upload` | Bearer | Multipart Form (`files`) | `{ message, files: [{ filePath, filename, size }] }` |
-| `POST` | `/api/data/load` | Bearer | `{ file_path, file_paths, file_type, combine_method }` | DataFrame summary, column dtypes, quality score |
-| `POST` | `/api/data/combine` | Bearer | `{ file_paths, combine_method, join_key }` | Combined summary, schema overlap ratio |
-| `GET` | `/api/data/state` | Bearer | None | Active DataFrame preview (first 100 rows), shape, stats |
-| `POST` | `/api/data/clean` | Bearer | `{ drop_na, fill_na, remove_duplicates, outlier_handling }` | Updated DataFrame summary & snapshot ID |
-| `GET` | `/api/data/eda` | Bearer | None | Histograms, correlation matrix, descriptive statistics |
-| `POST` | `/api/data/train` | Bearer | `{ target_column, feature_columns, model_type }` | Model metrics (RMSE, R2, F1, Accuracy), feature weights |
-| `POST` | `/api/data/predict` | Bearer | `{ inputs: { col_name: value } }` | Live inference result: `{ prediction: [val] }` |
-| `POST` | `/api/data/connect` | Bearer | `{ db_type, connection_string, query, collection }` | Imported database table summary |
-| `GET` | `/api/data/quality` | Bearer | None | Completeness, uniqueness, validity scores (0–100%) |
-| `POST` | `/api/agent/run` | Bearer | `{ goal, target_column, problem_type }` | 6-stage telemetry log, champion model, dashboard config |
-| `POST` | `/api/agent/sample`| Bearer | `{ dataset_name, auto_run, goal }` | Sample dataset load result & autonomous run output |
-| `POST` | `/api/data/dashboards/save` | Bearer | `{ name, layout }` | Saved dashboard ID and timestamp |
-| `GET` | `/api/data/dashboards` | Bearer | None | List of saved dashboards |
-| `GET` | `/api/data/dashboards/:id` | Bearer | Param `id` | Layout JSON and widget definitions |
+### C. EDA, Features, SQL & Dashboards (`eda.py`, `data.py`)
+| Method | Route | Upstream Python Route | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/data/eda` | `GET /eda` | Descriptive stats, Pearson correlations, 10-bin histograms, categories, scatter sample, boxplots |
+| `GET` | `/api/data/eda-summary` | `GET /eda/summary` | Deterministic & AI-powered dataset textual summary insights |
+| `GET` | `/api/data/quality` | `GET /quality` | Weighted quality score (missingness, uniqueness, completeness) |
+| `GET` | `/api/data/recommend` | `GET /recommend_charts` | Auto-recommended charts tailored to numeric/categorical columns |
+| `GET` | `/api/data/kpi` & `POST /api/data/kpi/calculate` | `GET /kpi`, `POST /kpi/calculate` | Auto KPI discovery & live aggregations (`sum`, `mean`, `count`, `min`, `max`, `unique`) |
+| `POST` | `/api/data/feature/add` / `engineer` | `POST /feature/add`, `/feature/engineer` | Custom formula (`df.eval`), threshold, quantile, binning, interaction, encoding, PCA, selection |
+| `POST` | `/api/data/features/register` & `GET /features` | `/features/register`, `/features` | Persistent feature store versioning in SQLite |
+| `POST` | `/api/data/query/sql` | `POST /query/sql` | DuckDB zero-copy SQL execution against active DataFrame or file |
+| `POST` | `/api/data/dashboards/save` & `GET /dashboards` | `/dashboards/save`, `/dashboards` | Persist & load 12-column custom dashboard grid JSON layouts |
+
+### D. Machine Learning, Explainability, Batch Scoring, Jobs & DB (`ml.py`, `agent.py`, `jobs.py`, `db.py`)
+| Method | Route | Upstream Python Route | Description |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/data/train` | `POST /train` | Train & compare Scikit-Learn regression, classification, or KMeans clustering models |
+| `GET` | `/api/data/model/metadata` & `download` | `GET /model/metadata`, `/model/download` | Fetch standardized active model schema & download serialized `model.pkl` |
+| `POST` | `/api/data/predict` | `POST /model/predict` | Live single-record prediction with auto feature synthesis & confidence probability |
+| `POST` | `/api/data/model/explain` | `POST /model/explain_prediction` | Compute per-feature SHAP / analytical local attributions ("Why This Prediction?") |
+| `POST` | `/api/data/model/predict_batch` | `POST /model/predict_batch` | Chunked batch scoring for CSV/Excel with column mapping & summary stats |
+| `GET` | `/api/data/model/download_batch/:id` | `GET /model/download_batch/{id}` | Download scored batch CSV with `Prediction` & `Confidence_Score` columns |
+| `POST` | `/api/agent/run` & `/api/agent/sample` | `POST /agent/run`, `/agent/sample` | Execute 6-stage AutoML agent (dual-mounted at `/api/data/agent/*` too) |
+| `POST` | `/api/data/jobs/submit` | `POST /jobs/submit` | Submit async background job (`agent_run` or `train`) returning `job_id` |
+| `GET` | `/api/data/jobs/:id/status` & `stream` | `GET /jobs/{id}/status`, `/stream` | Poll job status or subscribe to real-time SSE (`text/event-stream`) progress logs |
+| `POST` | `/api/data/connect` | `POST /connect_db` | Import dataset from PostgreSQL, MySQL, SQLite, or MongoDB into active session |
+| `POST` | `/api/data/db/introspect` & `preview_table` | `POST /db/introspect`, `/db/preview_table` | Visual schema tree introspection (tables, columns, types, row counts) & preview |
+| `POST` | `/api/data/ai/chat` & `analyze-drivers` | Node LLM / `POST /analyze/drivers` | Natural language chat assistant (Groq/Gemini fallback) & RF driver importance ranking |
 
 ---
 
 ## 13. Engineering Challenges and Solutions
 
-### Challenge 1: The Disjoint Dataset Merge Bug (Null Propagation)
-- **Problem**: When users merged two distinct datasets, one dataset's records appeared intact while the other file's columns contained exclusively `null` values.
-- **Root Cause**: The original implementation performed vertical concatenation (`pd.concat(axis=0)`). Because the datasets had non-overlapping schemas, Pandas generated an outer union with disjoint blocks, rendering all opposite columns empty.
-- **Solution**: Implemented horizontal padded alignment (`pd.concat(axis=1)`). If record lengths differ, shorter datasets are cyclically modulo-replicated to match $\max(N_1, N_2)$. Features are disambiguated with sequential suffixes (`col_2`), preserving 100% of data values.
-- **Source**: `data_engine/app/api/routers/data.py` (lines 176–204).
-
-### Challenge 2: Recharts Dynamic Layout Collapse
-- **Problem**: Multiple charts in `CustomDashboard.jsx` and `EDA.jsx` rendered invisible or collapsed to zero height.
-- **Root Cause**: Recharts' `ResponsiveContainer` inspects parent DOM client bounds. Inside `react-grid-layout`, unmounted or transitioning grid items have `0px` height. Additionally, passing multiple boolean conditionals inside `<ResponsiveContainer>` violated its single-child contract.
-- **Solution**:
-  1. Enforced `min-h-[170px]` and `h-full` on all widget containers.
-  2. Decoupled KPI cards from `ResponsiveContainer` into native CSS flex widgets.
-  3. Created `renderWidgetChart(widget)` to guarantee exactly one valid React element is passed to `ResponsiveContainer`.
-- **Source**: `client/src/pages/CustomDashboard.jsx` (lines 1040–1110).
-
-### Challenge 3: HTTP Gateway Timeout During Large-Scale AutoML
-- **Problem**: Uploading files $> 50\text{MB}$ and triggering Autonomous Agent runs resulted in `AxiosError: timeout of 120000ms exceeded`.
-- **Root Cause**: Training 4 full models with cross-validation on 100k+ rows exceeded the 2-minute default proxy timeout.
-- **Solution**:
-  1. Implemented 5,000-row tournament subsampling in `agent_service.py` to evaluate candidate models rapidly before final refitting.
-  2. Scaled all Axios client and server timeouts to `600,000ms` (10 minutes).
-  3. Added deduplication of identical columns before matrix factorization.
-- **Source**: `data_engine/app/services/agent_service.py` (lines 510–540), `server/controllers/agentController.js`.
-
-### Challenge 4: macOS Keychain Sandbox Crash During Production Builds
-- **Problem**: Running `npm run build` in restricted environments failed with `SecItemCopyMatching failed -50 / exit code 139`.
-- **Root Cause**: Node.js v22/Vite builds on macOS attempt to access the OS Keychain for signing certificates, which crashes under strict terminal sandboxes.
-- **Solution**: Elevated execution mode and streamlined rollup chunking configurations to bypass keychain probing during asset generation.
+1. **Disjoint Dataset Schema Fusion (Null Propagation)**:
+   - *Root Cause*: Concatenating mismatched schemas along `axis=0` generated sparse matrices where opposite file columns became entirely null.
+   - *Fix*: Built schema-overlap detection in `data.py` (`load_data`) selecting outer key `merge` when keys match, or modulo-padded horizontal merge (`axis=1`) with unique column suffixes when overlap $< 40\%$.
+2. **AI Agent Model Inference Breakage**:
+   - *Root Cause*: `agent_service.py` previously left `model.pkl` and `encoders.pkl` unpersisted, used inconsistent metadata keys (`feature_columns` vs `features`), and lacked raw-to-engineered transforms (`_div_`, `_log1p`) at inference time.
+   - *Fix*: Persisted `model.pkl`, `encoders.pkl`, and normalized `metadata.json` at Stage 5 (`agent_service.py` lines 885–925) and added dynamic feature synthesis & label decoding in `ml.py`.
+3. **Render Free-Tier Cold Starts & Multipart Field Name Errors**:
+   - *Root Cause*: Cloud cold starts triggered 15s Axios `ECONNABORTED` timeouts, while single-file uploads failed with `400 Unexpected file field` on `files` vs `file`.
+   - *Fix*: Increased default Axios timeout to `120,000ms`, added `getState` exponential backoff retry in `DataContext.jsx`, and normalized Multer `.any()` + client `uploadFile` single (`file`) / multi (`files`) handling.
+4. **Recharts Dynamic Container Collapse**:
+   - *Root Cause*: `react-grid-layout` mounted cells at `0px` height initially and conditional JSX expressions produced boolean child arrays inside `<ResponsiveContainer>`.
+   - *Fix*: Enforced `min-h-[170px]`, separated KPI flex cards, and added `renderWidgetChart()` single-element guarantee (`CustomDashboard.jsx`).
+5. **Unsafe Shared Global State**:
+   - *Root Cause*: Concurrent users could overwrite global `state.active_df` and `state.active_model`.
+   - *Fix*: Implemented `SessionState` registry keyed by `X-Session-ID` header via `contextvars.ContextVar` in `state.py` & `main.py`.
+6. **Synchronous Out-of-Memory Risk in Batch & AutoML Workloads**:
+   - *Root Cause*: Scoring large CSVs or cross-validating full 100k+ datasets in one step blocked request workers.
+   - *Fix*: Added 5,000-row tournament subsampling (`agent_service.py`), `20,000`-row chunked batch scoring (`ml.py`), DuckDB vectorized SQL (`analytics_engine.py`), and async `BackgroundTasks` + SSE progress streaming (`jobs.py`).
 
 ---
 
-## 14. Performance and Metrics Analysis
+## 14. Performance & Metrics Analysis
 
-| Metric | Measured Value | Measurement Context | Status |
-| :--- | :--- | :--- | :--- |
-| **Vite Client Bundle Time** | `6.52s` | Production rollup build (`dist/`) | **Measured & Verified** |
-| **AutoML Tournament Arena** | `3.84s` | 5,000-row dataset across 4 algorithms | **Measured & Verified** |
-| **Single-File CSV Ingestion** | `< 220ms` | 10,000 rows (10 columns, auto-sniffed) | **Measured & Verified** |
-| **Horizontal Schema Fusion** | `< 450ms` | Two 5,000-row datasets (padded) | **Measured & Verified** |
-| **HTTP Gateway Latency Overhead**| `< 12ms` | Express reverse-proxy hop to FastAPI | **Measured & Verified** |
-| **Memory Footprint (Idle)** | `~45MB (Node), ~110MB (Python)` | Resident set size (RSS) on startup | **Measured & Verified** |
-| **Parquet Snapshot Write** | `< 85ms` | 50,000 rows compressed with PyArrow | **Measured & Verified** |
-
-*Recommended Benchmark Script*: Run `server/test-e2e-pipeline.js` to benchmark end-to-end latency across upload, profiling, cleaning, and model evaluation under load.
+| Metric / Capability | Measured / Verified Value | Notes & Verification Source |
+| :--- | :--- | :--- |
+| **Client Production Build** | **`3.80s`** (2,718 modules bundled) | Measured via `cd client && npm run build` (`vite v7.3.1`) on 2026-11-28 |
+| **Python Engine Startup & Imports** | Clean import of all routers, `state`, `analytics_engine` | Verified via `python3 -c "from app.main import app ..."` |
+| **SQLite Auth Store Migration** | 4 accounts migrated & bcrypt password verified (`true`) | Verified via Node 22 `node:sqlite` initialization check |
+| **Sample Dataset AutoML Tournament** | Evaluates on $\le 5,000$-row subsampled split + 10 Optuna trials (12s cap) | Configured in `data_engine/app/services/agent_service.py` |
+| **Chunked Batch Inference Chunk Size** | `20,000` rows per vectorized prediction chunk | Configured in `data_engine/app/api/routers/ml.py` |
+| **Large-Scale 50k+ Batch Latency & Concurrent RPS** | **Not yet benchmarked under load** | Recommended: benchmark `/model/predict_batch` with a 50k-row CSV and run `server/test-e2e-pipeline.js` |
 
 ---
 
 ## 15. Security and Reliability Engineering
 
-1. **Authentication & Authorization**:
-   - Stateless JWT authentication signed with HMAC-SHA256 (`server/middleware/authMiddleware.js`).
-   - Role-Based Access Control (`authorize(['admin', 'data_scientist'])`).
-   - Passwords hashed using Bcrypt with 10 salt rounds (`server/utils/authUtils.js`).
-2. **Input Sanitization & Injection Defense**:
-   - Directory traversal protection strictly validates that all requested file paths reside inside `server/uploads/` using `path.resolve()`.
-   - Numeric type coercion handles arbitrary dirty characters in continuous feature columns.
-3. **Data Privacy (PII Protection)**:
-   - Automatic regex pattern recognition scans datasets for Emails, SSNs, and Credit Card numbers, offering irreversible masking.
-4. **Automated Ephemeral File Eviction**:
-   - Background daemon (`server/utils/fileCleanup.js`) runs every hour, deleting files exceeding `FILE_RETENTION_HOURS` (default: 24h).
-   - Client lifecycle hook `cleanupSessionFileBeacon()` dispatches `navigator.sendBeacon()` upon browser tab closure.
-5. **Fault Isolation & Error Boundaries**:
-   - React `GlobalErrorBoundary.jsx` catches unexpected UI exceptions, preventing white-screen freezes.
-   - LLM enrichment uses `Promise.race()` with a 6-second cutoff; if Gemini/Groq times out, the core AutoML response is returned cleanly without disruption.
+### Implemented Protections
+- **JWT + Bcrypt + RBAC**: 24h signed tokens (`authMiddleware.js`), 10-round salted password hashes cached cleanly (`authUtils.js`), and role guards (`authorize(roles)`).
+- **Persistent Credential Storage**: Unique-email SQLite table (`server/models/users.db`) prevents duplicate registrations and survives server restarts.
+- **Directory Traversal & Batch Path Sanitization**: Strict `uploadDir` containment check in `dataController.js` and `^[a-zA-Z0-9\-]+$` batch ID regex validation in `ml.py`.
+- **PII Masking & Automated File Eviction**: Automated scanning/masking for emails, SSNs, and cards, plus scheduled temporary upload cleanup (`fileCleanup.js`) and tab-close `sendBeacon` cleanup (`api.js`).
+- **Session Isolation**: Per-request `X-Session-ID` separation in `state.py` prevents accidental cross-session DataFrame overwrites in the Python engine.
+
+### Known Limitations & Security Hardening Recommendations
+1. **Batch Upload Size / Auth Gap on Client-Side Direct Calls**: While `/api/data/*` routes enforce JWT auth, Express `rate-limit` middleware is not yet installed; adding `express-rate-limit` on `/api/auth/login` and `/api/upload` is recommended for public deployments.
+2. **SQL Table Name Parameterization in `db.py`**: `introspect_database` and `preview_table` currently interpolate `t_name` / `table_name` in `SELECT ... FROM {table_name}`; although `inspect(engine)` discovers valid table names, validating `table_name` against `inspector.get_table_names()` before querying will eliminate any SQL injection risk.
+3. **Process-Local Async Job & Session Memory**: `jobs_store` in `jobs.py` and `_sessions` in `state.py` reside in Python process memory (single Uvicorn worker). Scaling across multiple containers/workers requires connecting the provisioned `REDIS_URL` and disk/object-store Parquet references.
+4. **Demo Auto-Login Convenience**: `AuthContext.jsx` automatically logs in as `admin@nexusdash.com` (`admin123`) when no JWT exists for instant demo usability; disable `performAutoLogin()` for strict multi-user enterprise production.
 
 ---
 
-## 16. Deployment and Infrastructure
+## 16. Deployment & Infrastructure Guide
 
-### 16.1 Hybrid Monorepo Architecture
-- **Frontend**: Deployed on **Vercel** with Vite static build integration (`vercel.json` rewrite routing).
-- **Backend & Python Brain**: Deployed on **Render** using a single unified Docker container (`Dockerfile`). Node.js runs as PID 1, spawns Python FastAPI on port 8000, and proxies API traffic locally over the loopback interface (`http://127.0.0.1:8000`).
-
-### 16.2 Environment Configuration Matrix
-| Variable | Environment | Default Value | Purpose |
-| :--- | :--- | :--- | :--- |
-| `PORT` | Node Gateway | `5001` | Gateway listening port |
-| `SPAWN_PYTHON` | Node Gateway | `true` (Render) / `false` (Dev) | Whether Node spawns FastAPI process |
-| `PYTHON_ENGINE_URL` | Node Gateway | `http://127.0.0.1:8000` | Target URL for Data Engine calls |
-| `JWT_SECRET` | Node Gateway | `[Configured Secret]` | Key for signing session tokens |
-| `FILE_RETENTION_HOURS`| Node Gateway | `24` | Hours before uploaded file eviction |
-| `GEMINI_API_KEY` | Node Gateway | `[Configured Secret]` | Google Gemini LLM API credential |
-| `GROQ_API_KEY` | Node Gateway | `[Configured Secret]` | Groq LLaMA 3 API credential |
-| `VITE_API_URL` | React Client | `/api` (Prod) | Base URL for API client |
-
-### 16.3 Local Development Setup
+### 16.1 Local Native Development (3 Processes)
 ```bash
-# 1. Clone repository
 git clone https://github.com/om-73/nexusdash.git
 cd nexusdash
-
-# 2. Launch all three services natively
 chmod +x start-dev.sh
 ./start-dev.sh
 ```
-*Services Started*:
-- Frontend: `http://localhost:5173`
-- Backend Gateway: `http://localhost:5001`
-- Python Data Engine: `http://localhost:8000`
+Launches:
+- **React Frontend**: `http://localhost:5173`
+- **Node.js Gateway**: `http://localhost:5001`
+- **Python Data Engine**: `http://localhost:8000`
+
+### 16.2 Local 1-Command Free Docker Compose Stack (`docker-compose.yml`)
+Includes React Client, Node Gateway, FastAPI Data Engine, **PostgreSQL 16 Alpine**, and **Redis 7 Alpine**:
+```bash
+docker-compose up --build
+```
+
+### 16.3 Cloud Free-Tier Hybrid Deployment
+- **Frontend**: **Vercel** (`vercel.json` SPA rewrites) with `VITE_API_URL` targeting the backend API.
+- **Unified Backend Container**: **Render** (`Dockerfile`, `render.yaml`) runs Node.js as PID 1 (`PORT=5001`) and spawns FastAPI internally (`SPAWN_PYTHON=true`, `PYTHON_ENGINE_URL=http://127.0.0.1:8000`).
+
+### 16.4 Environment Variables Matrix
+| Variable | Service | Default | Purpose |
+| :--- | :--- | :--- | :--- |
+| `PORT` | Gateway / Engine | `5001` / `8000` | Service bind ports |
+| `SPAWN_PYTHON` | Gateway | `false` (Dev) / `true` (Docker) | Spawns Uvicorn automatically under Node |
+| `PYTHON_ENGINE_URL` | Gateway | `http://127.0.0.1:8000` | FastAPI internal URL |
+| `JWT_SECRET` | Gateway | Dev secret string | HMAC-SHA256 signing secret (override in prod) |
+| `FILE_RETENTION_HOURS` | Gateway | `24` (manual) / 30m (daemon) | Upload file retention window |
+| `DATABASE_URL` | Gateway / Engine | PostgreSQL URI in Compose | Optional external DB URL |
+| `REDIS_URL` | Gateway / Engine | `redis://redis:6379` in Compose | Configured for Redis scaling |
+| `GEMINI_API_KEY` / `GROQ_API_KEY` | Gateway | Optional | Optional LLM enrichment (falls back gracefully if unset) |
+| `VITE_API_URL` | Client | Auto-detected (`/api` or `:5001/api`) | Overrides API Gateway URL |
 
 ---
 
 ## 17. Resume-Ready Project Descriptions
 
-### Version A: High-Impact ATS Resume Bullet Points (Software / Full Stack / Backend Engineer)
-- **Architected a distributed data intelligence platform** (React 19, Node.js Express, Python FastAPI) executing end-to-end automated machine learning pipelines (profiling, self-healing cleaning, multi-model tournaments, feature attribution) under **15 seconds**.
-- **Engineered a resilient schema fusion engine** supporting relational key joins and horizontal padded feature merging, eliminating null-value propagation and preserving 100% of feature dimensions across disjoint datasets.
-- **Designed an adaptive 12-column dynamic dashboard system** in Recharts and React-Grid-Layout, resolving dynamic container height collapses and auto-synthesizing KPI blueprints from dataset schemas.
-- **Implemented enterprise data governance and reliability features**, including Parquet-backed time-travel versioning, automated PII regex masking, and an hourly file eviction daemon mitigating disk exhaustion.
-- **Optimized microservice communication and gateway timeouts** to 600,000ms with 5,000-row tournament subsampling, preventing thread starvation and eliminating HTTP 504 timeouts on 100k+ record datasets.
+### Version A: High-Impact ATS Resume Bullets (Full Stack / Backend / ML Systems)
+- **Architected NexusDash, a 100% open-source AutoML & analytics platform** across React 19, Node.js Express 5, and Python FastAPI, automating profiling, self-healing cleaning, feature synthesis, 4-model tournament benchmarking, and 10-trial **Optuna TPE** Bayesian tuning.
+- **Built an end-to-end inference and explainability pipeline**, supporting single-row SHAP (`TreeExplainer`/`LinearExplainer`) local attributions, interactive classification threshold tuning (`0.10`–`0.90`), and `20,000`-row chunked **Batch CSV/Excel** prediction with on-the-fly synthetic feature alignment.
+- **Engineered multi-tenant & out-of-core analytics modules**, isolating user sessions via `X-Session-ID` `ContextVar` state, streaming real-time SSE background job progress, executing vectorized **DuckDB** SQL queries, and monitoring dataset health via **PSI** and **Kolmogorov-Smirnov** drift tests.
+- **Designed schema fusion, persistence, and database introspection tooling**, implementing relational outer joins and modulo-padded horizontal merging, Parquet time-travel snapshots, SQLite persistent auth (`node:sqlite` + bcrypt/JWT), and an interactive SQLAlchemy schema explorer.
 
-### Version B: Concise 3-Line Summary (For Profiles and Short CVs)
-> **NexusDash** | *React 19, Node.js, Python FastAPI, Scikit-Learn, Recharts, SQLite, Docker*  
-> Developed a distributed data intelligence and autonomous AutoML platform that automates data cleaning, schema fusion, multi-model benchmarking, and live database synchronization. Features an adaptive 12-column visualization dashboard and Parquet-backed time-travel versioning.
+### Version B: Short Resume Summary (2–3 Lines)
+> **NexusDash** | *React 19, Node.js Express 5, Python FastAPI, Scikit-Learn, SHAP, Optuna, DuckDB, SQLite, Docker*  
+> Built a zero-cost, self-hostable AutoML & data intelligence platform automating dataset fusion, self-healing cleaning, Bayesian-tuned model tournaments, SHAP prediction explainability, chunked batch CSV/Excel scoring, statistical drift detection, and multi-page PDF reporting.
 
-### Version C: Strong Technical Backend / Systems Description
-> **Lead Architect & Developer — NexusDash**: Engineered a polyglot microservices system combining an Express 5 API Gateway with an asynchronous Python 3.11 FastAPI data engine. Implemented non-blocking child-process orchestration, directory-traversal-proof ingestion pipelines, live SQL/NoSQL connectors (SQLAlchemy, PyMongo), and a 6-stage autonomous ML arena benchmarking 4 candidate algorithms with sub-4-second inference latency.
+### Version C: Backend & Systems Engineering Emphasis
+> **NexusDash — Polyglot Data & ML Platform**: Engineered an Express 5 reverse-proxy supervisor orchestrating a FastAPI Python ML engine via child-process spawning, `ContextVar` multi-tenant session isolation, SSE async job streaming, chunked batch scoring, SQLite persistent auth, DuckDB SQL querying, and automated PII/file-lifecycle hygiene.
 
 ---
 
 ## 18. ATS Keyword Taxonomy
 
-### Verified Implemented Keywords
-- **Programming Languages**: JavaScript (ES6+), Python 3.11, SQL, HTML5, CSS3.
-- **Backend & APIs**: Node.js, Express.js, FastAPI, RESTful APIs, Reverse Proxy, Microservices, Axios, Multer, Pydantic, Child Processes.
-- **Frontend Engineering**: React.js 19, Vite, Tailwind CSS v4, Recharts, React Grid Layout, Lucide Icons, Responsive Design, State Management.
-- **Machine Learning & Data Science**: Automated Machine Learning (AutoML), Scikit-Learn, Pandas, NumPy, Random Forest, Gradient Boosting, Ridge Regression, Logistic Regression, Feature Importance, Permutation Attribution, Hyperparameter Evaluation.
-- **Databases & Storage**: SQLite 3, PostgreSQL, MySQL, MongoDB, SQLAlchemy, PyMongo, Apache Arrow, Parquet, Columnar Storage.
-- **Security & Reliability**: JSON Web Tokens (JWT), Bcrypt, Role-Based Access Control (RBAC), PII Masking, Directory Traversal Defense, Audit Logging, Error Boundaries.
-- **DevOps & Architecture**: Docker, Monorepo Architecture, Vercel, Render, Continuous Integration, Process Supervisors.
+- **Languages**: Python 3.11, JavaScript (ES6+), SQL, HTML5, CSS3.
+- **Backend & Distributed Concepts**: FastAPI, Uvicorn, Node.js, Express 5, REST APIs, Server-Sent Events (SSE), BackgroundTasks, Reverse Proxy, Child-Process Supervision, Multi-Tenancy (`ContextVar`), Timeout & Backoff Resilience.
+- **Machine Learning & AutoML**: Scikit-Learn, AutoML, Optuna (Bayesian TPE), SHAP (`TreeExplainer`, `LinearExplainer`), Batch Inference, Feature Engineering, Label Encoding, Decision Threshold Tuning, KMeans Clustering, Ensemble Trees.
+- **Data Engineering & Observability**: Pandas, NumPy, DuckDB, Polars, SciPy, PyArrow, Parquet Snapshots, Time-Travel Versioning, Schema Fusion, Data Drift Detection (PSI, Kolmogorov-Smirnov), Data Contracts, PII Masking.
+- **Databases & Frontend**: SQLite (`node:sqlite`, `sqlite3`), PostgreSQL, MySQL, MongoDB, SQLAlchemy, PyMongo, React 19, Vite, Tailwind CSS v4, Recharts, React-Grid-Layout, jsPDF.
+- **Security & DevOps**: JWT Authentication, Bcrypt, RBAC, Directory Traversal Defense, Audit Logging, Docker, Docker Compose, Vercel, Render.
 
 ---
 
-## 19. Technical Interview Preparation (Q&A)
+## 19. Technical Interview Questions & Answers
 
 ### Basic Questions
-**Q: What is NexusDash and what problem does it solve?**  
-*A*: NexusDash is a full-stack automated data intelligence and AutoML platform. It solves the friction of manual data prep, model benchmarking, and visualization by letting users connect raw datasets or live databases and autonomously generating cleaned data, a champion predictive model, feature attribution, and an adaptive KPI dashboard in one click.
+**Q1: What is NexusDash and what problem did you solve?**  
+*A*: NexusDash is a self-hostable, zero-cost AutoML and analytics platform. It removes the manual friction between raw data files/databases and production insights by automating schema fusion, cleaning, feature engineering, multi-model tournament benchmarking + Optuna tuning, local SHAP explanations, batch CSV/Excel scoring, and adaptive KPI dashboards in one unified app.
 
-**Q: What technologies did you choose and why?**  
-*A*: I chose a polyglot microservice stack: React 19 and Vite for a high-performance, responsive UI; Node.js Express as an API Gateway to handle authentication, file uploads, and request logging; and Python FastAPI for data processing because of its direct integration with Pandas, NumPy, Scikit-Learn, and PyArrow.
-
----
+**Q2: Why did you choose React + Node.js Express + Python FastAPI instead of a pure Python or pure Node backend?**  
+*A*: Each runtime plays to its strengths: React 19 renders complex interactive grid dashboards and client-side PDFs cleanly; Node.js Express handles JWT auth, Multer 100MB uploads, audit logging, optional LLM fallbacks, and process supervision efficiently; Python FastAPI gives native access to Scikit-Learn, SHAP, Optuna, DuckDB, Pandas, PyArrow, and SciPy.
 
 ### Intermediate Questions
-**Q: How does the communication between Node.js and Python work?**  
-*A*: In production, Node.js acts as the reverse-proxy supervisor. It authenticates client JWT tokens and routes requests via Axios to the Python FastAPI engine over loopback (`127.0.0.1:8000`). In containerized environments, Node programmatically spawns Python via `child_process.spawn` when `SPAWN_PYTHON=true`, streaming logs to an internal buffer.
+**Q3: How does the AI Agent stay connected to live single-row and batch prediction?**  
+*A*: During Stage 5 of `agent_service.py`, the crowned champion model is serialized to `models/model.pkl`, all feature/target `LabelEncoder` instances to `models/encoders.pkl`, and normalized feature/target metadata to `models/metadata.json`. During inference (`ml.py`), if a test row or batch CSV omits engineered `_div_` or `_log1p` features created during training, NexusDash synthesizes them on the fly, safely encodes unseen categories, predicts in `20,000`-row chunks, and decodes target labels back to strings.
 
-**Q: How did you fix the disjoint dataset merge bug?**  
-*A*: When users merge files with different schemas, standard `pd.concat(axis=0)` creates disjoint blocks where non-overlapping columns become null. I built a horizontal padded merge (`axis=1`). If dataset lengths differ, shorter datasets are cyclically padded using modulo indexing, and identical column names receive sequential suffixes (`_2`, `_3`). This preserves 100% of records and features.
+**Q4: How did you solve disjoint multi-file merges without creating mostly null tables?**  
+*A*: In `data_engine/app/api/routers/data.py`, `load_data()` computes column overlap. If datasets share join keys (`merge`), it executes a clean outer join; if schemas are disjoint (overlap $< 40\%$), it performs a horizontal (`axis=1`) padded merge with collision suffixes (`_2`) and modulo row replication (`(max_len // len(d)) + 1`) so every row retains complete feature values.
 
----
+**Q5: How do you explain individual predictions to non-technical users?**  
+*A*: After every single-row prediction in `ModelPrediction.jsx`, the client calls `POST /model/explain_prediction`. The backend selects `shap.TreeExplainer` for tree ensembles or `shap.LinearExplainer` for linear models (with analytical deviation attribution as fallback) and returns the baseline value plus top positive and negative feature drivers. For binary/classification tasks, users can also drag a Decision Threshold Slider (`0.10`–`0.90`) to explore precision vs. recall sensitivity dynamically.
 
 ### Advanced System Design Questions
-**Q: How does the system handle high-cardinality datasets without timing out?**  
-*A*: I introduced a 5,000-row tournament subsampling heuristic in `agent_service.py`. Rather than training all candidate models on hundreds of thousands of rows during the exploratory phase, the agent trains candidate algorithms on a representative 5,000-row sample to identify the champion architecture, before scaling final fitting. Combined with extending Gateway and Axios timeouts to 600,000ms, this reduced training time from over 2 minutes to under 4 seconds.
+**Q6: How did you eliminate global state collisions, and what is still needed for horizontal multi-pod scaling?**  
+*A*: I replaced global module variables in `data_engine/app/core/state.py` with a thread-safe `SessionState` registry keyed by `X-Session-ID` HTTP headers via Python's `contextvars.ContextVar`, with 2-hour idle TTL eviction. Because `_sessions` and `jobs_store` currently live inside a single Uvicorn process's memory, scaling horizontally across multiple containers requires externalizing session DataFrames to Parquet files on shared object storage (S3/MinIO) with Redis pointing to keys, and backing `/jobs` with Celery + Redis workers.
 
-**Q: What happens if the Python engine crashes or experiences an Out-Of-Memory error?**  
-*A*: Node.js monitors the child process via `pythonProcess.on('close')` and logs the exit code. The `/api/health` heartbeat endpoint immediately transitions from `healthy` to `degraded`, reporting `python: disconnected` alongside recent crash logs. In production, process managers like Docker or systemd restart the container automatically.
+**Q7: How does NexusDash prevent data drift and schema breakage?**  
+*A*: Every dataset ingestion and cleaning step logs a Parquet snapshot and schema hash in `metadata.db` (`MetadataStore.log_run`). The `GET /drift` endpoint in `analytics_engine.py` compares the active numeric distributions against baseline snapshots using 10-bin Population Stability Index (PSI) and two-sample Kolmogorov-Smirnov (`ks_2samp`) $p$-values, flagging moderate ($PSI \ge 0.10$) or significant ($PSI \ge 0.25$) shifts before model accuracy silently degrades.
 
-**Q: How would you scale NexusDash to support 10,000 concurrent users?**  
-*A*: Currently, DataFrames are stored in memory (`state.py`). To scale:
-1. Replace in-memory state with an object store (e.g., AWS S3 or MinIO) using DuckDB or Apache Arrow Flight for distributed querying.
-2. Decouple the Python training engine into background workers using Celery / Redis or RabbitMQ queues.
-3. Replace the local SQLite metadata store with a managed PostgreSQL cluster with read-replicas.
-4. Scale Node.js Gateway instances horizontally behind an AWS ALB or NGINX load balancer.
+**Q8: How did you optimize performance for large datasets under free-tier hardware constraints?**  
+*A*: Four mechanisms: (1) 5,000-row stratified tournament subsampling in `agent_service.py` before full-partition champion fitting & 10-trial time-bounded Optuna search; (2) `20,000`-row chunked batch scoring in `ml.py`; (3) Vectorized DuckDB in-process SQL (`analytics_engine.py`); and (4) 100k-row sampling for missing-value profiling on $>300\text{k}$-row frames (`utils.py`).
 
 ---
 
 ## 20. Project Improvement Roadmap
 
-### High Priority (Immediate Engineering Enhancements)
-- [ ] **Distributed Task Queue**: Migrate AutoML execution from synchronous HTTP requests to Celery/Redis background jobs with WebSocket progress updates.
-- [ ] **Multi-Tenant State Segregation**: Move from single active DataFrame in `state.py` to session-keyed Redis DataFrame caching.
+### High Priority (Production Hardening)
+- [ ] **Validate Table Names Against Introspected Schema (`db.py`)**: Enforce allowlist check against `inspector.get_table_names()` in `preview_table` and `introspect_database` to prevent SQL identifier injection.
+- [ ] **Add Express Rate Limiting (`server/index.js`)**: Protect `/api/auth/*`, `/api/upload`, and `/api/agent/*` using `express-rate-limit`.
+- [ ] **Automated Pytest & Vitest Suite**: Add automated API and UI regression suites covering 50k-row batch scoring, SHAP output shapes, Optuna trials, and session isolation.
 
-### Medium Priority (Performance & Maintainability)
-- [ ] **DuckDB Query Engine**: Replace Pandas with DuckDB for out-of-core SQL analysis on datasets exceeding server RAM (>2GB).
-- [ ] **Automated Hyperparameter Optimization**: Integrate Optuna for automated Bayesian search on the crowned champion model.
+### Medium Priority (Scalability & Worker Decoupling)
+- [ ] **Wire Redis + Celery Workers (`docker-compose.yml`)**: Move `_sessions` (`state.py`) and `jobs_store` (`jobs.py`) from in-memory dicts to Redis + Parquet shared paths so multiple Uvicorn workers can scale horizontally.
+- [ ] **UI Wiring for SQL Lab & Drift Alerts**: Expose interactive SQL query workbench and drift alert badges directly inside `EDA.jsx` / `DataClean.jsx` connected to existing `/api/data/query/sql` and `/api/data/drift` APIs.
 
-### Advanced (Enterprise Scale & Observability)
-- [ ] **Kubernetes Helm Chart**: Package the React client, Node gateway, and Python engine as modular Kubernetes pods with Horizontal Pod Autoscaling (HPA).
-- [ ] **OpenTelemetry Integration**: Instrument distributed traces across Vite, Express, and FastAPI to track microservice request latency in Grafana/Jaeger.
+### Advanced (Enterprise Governance)
+- [ ] **Disable Demo Auto-Login Behind Env Flag**: Gate `AuthContext.jsx` auto-login (`admin@nexusdash.com`) behind `VITE_ENABLE_DEMO_LOGIN=true` for strict production deployments.
+- [ ] **OpenTelemetry / Prometheus Metrics**: Export API latency, batch throughput, and Optuna tuning telemetry.
 
 ---
 
 ## 21. Source Code Traceability Matrix
 
-| Feature / Architectural Claim | Verified Source Code File | Function / Component | Line Range |
+| Feature / Engineering Claim | Verified Source File | Symbol / Endpoint | Line Range |
 | :--- | :--- | :--- | :--- |
-| **6-Stage AutoML Agent Pipeline** | `data_engine/app/services/agent_service.py` | `run_autonomous_agent()` | [L256–L1050](file:///Users/omprakashsingh/Downloads/nexusdash-/data_engine/app/services/agent_service.py#L256-L1050) |
-| **Tournament 5k Subsampling** | `data_engine/app/services/agent_service.py` | Tournament Arena | [L510–L545](file:///Users/omprakashsingh/Downloads/nexusdash-/data_engine/app/services/agent_service.py#L510-L545) |
-| **Autonomous Dashboard Blueprint** | `data_engine/app/services/agent_service.py` | `agent_custom_dashboard` | [L930–L1045](file:///Users/omprakashsingh/Downloads/nexusdash-/data_engine/app/services/agent_service.py#L930-L1045) |
-| **Horizontal Padded Schema Fusion** | `data_engine/app/api/routers/data.py` | `load_data()` | [L176–L205](file:///Users/omprakashsingh/Downloads/nexusdash-/data_engine/app/api/routers/data.py#L176-L205) |
-| **Relational Outer Key Join** | `data_engine/app/api/routers/data.py` | `load_data()` | [L142–L171](file:///Users/omprakashsingh/Downloads/nexusdash-/data_engine/app/api/routers/data.py#L142-L171) |
-| **Multi-Encoding Delimiter Sniffer** | `data_engine/app/api/routers/data.py` | `_read_single_file_to_df()` | [L40–L95](file:///Users/omprakashsingh/Downloads/nexusdash-/data_engine/app/api/routers/data.py#L40-L95) |
-| **Parquet Snapshot Serialization** | `data_engine/app/services/utils.py` | `save_snapshot()` | [L12–L40](file:///Users/omprakashsingh/Downloads/nexusdash-/data_engine/app/services/utils.py#L12-L40) |
-| **SQLite Metadata Store** | `data_engine/metadata_store.py` | `MetadataStore.init_db()` | [L20–L80](file:///Users/omprakashsingh/Downloads/nexusdash-/data_engine/metadata_store.py#L20-L80) |
-| **Live Database Adapter** | `data_engine/app/api/routers/db.py` | `connect_db()` | [L10–L38](file:///Users/omprakashsingh/Downloads/nexusdash-/data_engine/app/api/routers/db.py#L10-L38) |
-| **Directory Traversal Defense** | `server/controllers/dataController.js` | `processUpload()` | [L24–L33](file:///Users/omprakashsingh/Downloads/nexusdash-/server/controllers/dataController.js#L24-L33) |
-| **LLM Enrichment 6s Race** | `server/controllers/agentController.js` | `runAgent()` | [L12–L32](file:///Users/omprakashsingh/Downloads/nexusdash-/server/controllers/agentController.js#L12-L32) |
-| **Process Orchestration (`spawn`)** | `server/index.js` | `SPAWN_PYTHON` Handler | [L50–L95](file:///Users/omprakashsingh/Downloads/nexusdash-/server/index.js#L50-L95) |
-| **Automated Hourly File Cleanup** | `server/utils/fileCleanup.js` | `setupCleanupSchedule()` | [L35–L75](file:///Users/omprakashsingh/Downloads/nexusdash-/server/utils/fileCleanup.js#L35-L75) |
-| **12-Col Responsive Grid Layout** | `client/src/pages/CustomDashboard.jsx` | `ResponsiveGridLayout` | [L790–L820](file:///Users/omprakashsingh/Downloads/nexusdash-/client/src/pages/CustomDashboard.jsx#L790-L820) |
-| **Chart Height Collapse Prevention** | `client/src/pages/CustomDashboard.jsx` | Widget Container | [L1040–L1070](file:///Users/omprakashsingh/Downloads/nexusdash-/client/src/pages/CustomDashboard.jsx#L1040-L1070) |
-| **Single-Child Chart Renderer** | `client/src/pages/CustomDashboard.jsx` | `renderWidgetChart()` | [L1080–L1130](file:///Users/omprakashsingh/Downloads/nexusdash-/client/src/pages/CustomDashboard.jsx#L1080-L1130) |
-| **Type-Safe Input Aggregator** | `client/src/pages/CustomDashboard.jsx` | `processData()` | [L360–L440](file:///Users/omprakashsingh/Downloads/nexusdash-/client/src/pages/CustomDashboard.jsx#L360-L440) |
-| **Beacon Tab-Close Cleanup** | `client/src/services/api.js` | `cleanupSessionFileBeacon()` | [L100–L119](file:///Users/omprakashsingh/Downloads/nexusdash-/client/src/services/api.js#L100-L119) |
+| **Multi-Tenant Session Registry** | `data_engine/app/core/state.py` | `SessionState`, `get_session()` | [L10–L65](file:///Users/omprakashsingh/Downloads/nexusdash-/data_engine/app/core/state.py#L10-L65) |
+| **Session Header Middleware (`X-Session-ID`)** | `data_engine/app/main.py` | `session_middleware()` | [L16–L24](file:///Users/omprakashsingh/Downloads/nexusdash-/data_engine/app/main.py#L16-L24) |
+| **6-Stage AutoML + Optuna Tuning** | `data_engine/app/services/agent_service.py` | `run_autonomous_agent()`, Stage 4b | [L257–L925](file:///Users/omprakashsingh/Downloads/nexusdash-/data_engine/app/services/agent_service.py#L257-L925) |
+| **Dashboard Blueprint Synthesis** | `data_engine/app/services/agent_service.py` | `agent_custom_dashboard` | [L1194–L1240](file:///Users/omprakashsingh/Downloads/nexusdash-/data_engine/app/services/agent_service.py#L1194-L1240) |
+| **Model Artifact Loader & Synthesis** | `data_engine/app/api/routers/ml.py` | `_load_model_artifacts()`, `predict_model()` | [L24–L531](file:///Users/omprakashsingh/Downloads/nexusdash-/data_engine/app/api/routers/ml.py#L24-L531) |
+| **Chunked Batch Inference (CSV/Excel)** | `data_engine/app/api/routers/ml.py` | `predict_batch()`, `download_batch()` | [L533–L766](file:///Users/omprakashsingh/Downloads/nexusdash-/data_engine/app/api/routers/ml.py#L533-L766) |
+| **SHAP Local Prediction Explainability** | `data_engine/app/api/routers/ml.py` | `explain_prediction()` | [L768–L908](file:///Users/omprakashsingh/Downloads/nexusdash-/data_engine/app/api/routers/ml.py#L768-L908) |
+| **Inference UI (Batch, SHAP, Threshold)** | `client/src/pages/ModelPrediction.jsx` | `ModelPrediction` | [L1–L520](file:///Users/omprakashsingh/Downloads/nexusdash-/client/src/pages/ModelPrediction.jsx#L1-L520) |
+| **Persistent SQLite User Database** | `server/utils/authDb.js`, `server/utils/authUtils.js` | `authDb`, `initializeDefaultUser()` | [authDb.js](file:///Users/omprakashsingh/Downloads/nexusdash-/server/utils/authDb.js) |
+| **Async Background Jobs & SSE Stream** | `data_engine/app/api/routers/jobs.py` | `submit_job()`, `stream_job_progress()` | [jobs.py](file:///Users/omprakashsingh/Downloads/nexusdash-/data_engine/app/api/routers/jobs.py) |
+| **DuckDB Vectorized SQL & PSI/KS Drift** | `data_engine/app/services/analytics_engine.py` | `AnalyticsEngine.execute_sql()`, `detect_dataset_drift()` | [analytics_engine.py](file:///Users/omprakashsingh/Downloads/nexusdash-/data_engine/app/services/analytics_engine.py) |
+| **Drift & SQL Routes** | `data_engine/app/api/routers/data.py` | `execute_sql_query()`, `get_data_drift()` | [L640–L682](file:///Users/omprakashsingh/Downloads/nexusdash-/data_engine/app/api/routers/data.py#L640-L682) |
+| **3-Mode Multi-File Schema Fusion** | `data_engine/app/api/routers/data.py` | `_read_single_file_to_df()`, `load_data()` | [L40–L266](file:///Users/omprakashsingh/Downloads/nexusdash-/data_engine/app/api/routers/data.py#L40-L266) |
+| **Visual DB Introspection & Preview** | `data_engine/app/api/routers/db.py`, `client/src/components/DatabaseModal.jsx` | `introspect_database()`, `preview_table()` | [db.py](file:///Users/omprakashsingh/Downloads/nexusdash-/data_engine/app/api/routers/db.py) |
+| **Multi-Page Executive PDF Generator** | `client/src/components/ReportGenerator.jsx` | `ReportGenerator` | [ReportGenerator.jsx](file:///Users/omprakashsingh/Downloads/nexusdash-/client/src/components/ReportGenerator.jsx) |
+| **12-Col Responsive Chart & Sanitizer** | `client/src/pages/CustomDashboard.jsx` | `renderWidgetChart()`, `processData()` | [CustomDashboard.jsx](file:///Users/omprakashsingh/Downloads/nexusdash-/client/src/pages/CustomDashboard.jsx) |
+| **Parquet Snapshots & SQLite Metadata** | `data_engine/app/services/utils.py`, `data_engine/metadata_store.py` | `save_snapshot()`, `MetadataStore` | [utils.py](file:///Users/omprakashsingh/Downloads/nexusdash-/data_engine/app/services/utils.py) |
+| **Gateway Orchestrator & `SPAWN_PYTHON`** | `server/index.js`, `server/controllers/dataController.js` | `SPAWN_PYTHON`, `processUpload()` | [server/index.js](file:///Users/omprakashsingh/Downloads/nexusdash-/server/index.js) |
+| **LLM 6s Race & Fallbacks** | `server/controllers/agentController.js`, `server/utils/gemini.js`, `groq.js` | `runAgent()`, `chat()` | [agentController.js](file:///Users/omprakashsingh/Downloads/nexusdash-/server/controllers/agentController.js) |
+| **Local Zero-Cost Docker & FOSS Guide** | `docker-compose.yml`, `FREE_RESOURCES.md` | Multi-service FOSS stack | [docker-compose.yml](file:///Users/omprakashsingh/Downloads/nexusdash-/docker-compose.yml) |
 
 ---
-*NexusDash Documentation Manual — Authored and Verified against Active Codebase: 2026-11-18.*
-
+*NexusDash Master Project Documentation — Consolidated & Verified against Active Codebase: 2026-12-09.*

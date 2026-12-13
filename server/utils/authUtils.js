@@ -2,63 +2,52 @@ const fs = require('fs');
 const path = require('path');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const authDb = require('./authDb');
 
 const USERS_FILE = path.join(__dirname, '../models/users.json');
 const JWT_SECRET = process.env.JWT_SECRET || 'super-secret-key-change-this';
 
-// In-memory cache to avoid blocking synchronous disk I/O on every request
-let cachedUsers = null;
-
 // Password verification cache to avoid expensive bcryptjs compute on repeated logins
 const passwordCache = new Map();
 
-// Read users with in-memory caching
+// Read users from persistent SQLite database (or fallback)
 exports.getUsers = () => {
-    if (cachedUsers) return cachedUsers;
+    return authDb.getAllUsers();
+};
+
+// Write users (backward compatibility)
+exports.saveUsers = (users) => {
     try {
-        if (!fs.existsSync(USERS_FILE)) {
-            cachedUsers = [];
-            return cachedUsers;
-        }
-        const data = fs.readFileSync(USERS_FILE, 'utf8');
-        cachedUsers = JSON.parse(data);
-        return cachedUsers;
+        fs.writeFileSync(USERS_FILE, JSON.stringify(users, null, 2));
     } catch (err) {
-        return [];
+        console.warn('[Auth] saveUsers notice:', err.message);
     }
 };
 
-// Write users and invalidate/update cache
-exports.saveUsers = (users) => {
-    cachedUsers = users;
-    fs.writeFileSync(USERS_FILE, JSON.stringify(users, null, 2));
-};
-
-// Find user by email
+// Find user by email from persistent database
 exports.findUserByEmail = (email) => {
-    const users = exports.getUsers();
-    return users.find(u => u.email === email);
+    return authDb.getUserByEmail(email);
 };
 
-// Create user
+// Create user in persistent database
 exports.createUser = async (email, password, role = 'viewer') => {
-    const users = exports.getUsers();
-    if (users.find(u => u.email === email)) {
+    const existing = authDb.getUserByEmail(email);
+    if (existing) {
         throw new Error('User already exists');
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
     const newUser = {
         id: Date.now().toString(),
-        email,
+        email: email.trim().toLowerCase(),
         password: hashedPassword,
         role,
         createdAt: new Date().toISOString()
     };
 
-    users.push(newUser);
-    exports.saveUsers(users);
-    // Warm password cache for the new user
+    authDb.insertUser(newUser);
+
+    // Warm password cache
     passwordCache.set(`${password}:${hashedPassword}`, true);
     return { id: newUser.id, email: newUser.email, role: newUser.role };
 };
@@ -71,7 +60,6 @@ exports.verifyPassword = async (password, hash) => {
     }
     const isValid = await bcrypt.compare(password, hash);
     if (passwordCache.size > 200) {
-        // Simple prune
         const firstKey = passwordCache.keys().next().value;
         passwordCache.delete(firstKey);
     }
@@ -91,15 +79,18 @@ exports.generateToken = (user) => {
 // Initialize Default User (For Demo/Ephemeral Env)
 exports.initializeDefaultUser = async () => {
     try {
-        const users = exports.getUsers();
         const adminEmail = 'admin@nexusdash.com';
+        const existing = authDb.getUserByEmail(adminEmail);
 
-        if (!users.find(u => u.email === adminEmail)) {
-            console.log('[Auth] Seeding default admin user...');
+        if (!existing) {
+            console.log('[Auth] Seeding default admin user into persistent SQLite database...');
             await exports.createUser(adminEmail, 'admin123', 'admin');
             console.log('[Auth] Default admin created: admin@nexusdash.com / admin123');
+        } else {
+            console.log('[Auth] Verified persistent admin account in database.');
         }
     } catch (err) {
-        console.error('[Auth] Failed to seed default user:', err);
+        console.error('[Auth] Failed to seed default user:', err.message);
     }
 };
+

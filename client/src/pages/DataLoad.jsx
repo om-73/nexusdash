@@ -7,6 +7,7 @@ import { uploadFile, loadData, connectDatabase, deleteFile, combineDatasets } fr
 import { useData } from '../context/DataContext';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '../context/ToastContext';
+import DatabaseModal from '../components/DatabaseModal';
 
 export default function DataLoad() {
     const [dragActive, setDragActive] = useState(false);
@@ -836,86 +837,42 @@ export default function DataLoad() {
                 </div>
             )}
 
-            {/* Database Modal */}
-            {showDbModal && (
-                <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center backdrop-blur-xs p-4">
-                    <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
-                        <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-                            <h3 className="text-xl font-bold text-slate-800">Connect Database</h3>
-                            <button onClick={() => setShowDbModal(false)} className="text-slate-400 hover:text-slate-600">
-                                <X size={24} />
-                            </button>
-                        </div>
+            {/* Visual Database Schema Explorer Modal (P8) */}
+            <DatabaseModal
+                isOpen={showDbModal}
+                onClose={() => setShowDbModal(false)}
+                onConnected={(dataRes, payload) => {
+                    setDataSummary(dataRes);
+                    setDataPreview(dataRes.preview || []);
+                    setActiveDatabaseConfig(payload);
 
-                        <div className="p-6 space-y-4">
-                            <div>
-                                <label className="block text-sm font-medium text-slate-700 mb-1">Database Type</label>
-                                <select
-                                    value={dbType}
-                                    onChange={e => setDbType(e.target.value)}
-                                    className="w-full p-2 border border-slate-300 rounded-lg"
-                                >
-                                    <option value="postgresql">PostgreSQL</option>
-                                    <option value="mongodb">MongoDB</option>
-                                </select>
-                            </div>
+                    const dbDataset = {
+                        id: `db-${payload.db_type || 'sql'}-${Date.now()}`,
+                        filename: `Live DB (${(payload.db_type || 'SQL').toUpperCase()})`,
+                        filePath: null,
+                        fileType: 'database',
+                        isDatabase: true,
+                        dbType: payload.db_type,
+                        dbConfig: payload,
+                        shape: dataRes.shape || [0, 0],
+                        uploadedAt: new Date().toISOString(),
+                        isActive: true,
+                        summary: dataRes
+                    };
 
-                            <div>
-                                <label className="block text-sm font-medium text-slate-700 mb-1">Connection String</label>
-                                <input
-                                    type="text"
-                                    value={connString}
-                                    onChange={e => setConnString(e.target.value)}
-                                    placeholder={dbType === 'postgresql' ? "postgresql://user:pass@localhost:5432/db" : "mongodb://localhost:27017/db"}
-                                    className="w-full p-2 border border-slate-300 rounded-lg text-sm"
-                                />
-                                <p className="text-xs text-slate-500 mt-1">Include credentials if required.</p>
-                            </div>
-
-                            {dbType === 'postgresql' ? (
-                                <div>
-                                    <label className="block text-sm font-medium text-slate-700 mb-1">SQL Query</label>
-                                    <textarea
-                                        value={query}
-                                        onChange={e => setQuery(e.target.value)}
-                                        rows={3}
-                                        className="w-full p-2 border border-slate-300 rounded-lg font-mono text-sm"
-                                        placeholder="SELECT * FROM table"
-                                    />
-                                </div>
-                            ) : (
-                                <div>
-                                    <label className="block text-sm font-medium text-slate-700 mb-1">Collection Name</label>
-                                    <input
-                                        type="text"
-                                        value={collection}
-                                        onChange={e => setCollection(e.target.value)}
-                                        className="w-full p-2 border border-slate-300 rounded-lg text-sm"
-                                        placeholder="users"
-                                    />
-                                </div>
-                            )}
-                        </div>
-
-                        <div className="p-6 border-t border-slate-100 bg-slate-50 flex justify-end gap-3">
-                            <button
-                                onClick={() => setShowDbModal(false)}
-                                className="px-4 py-2 text-slate-600 font-medium hover:bg-slate-200 rounded-lg text-sm"
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                onClick={handleDbConnect}
-                                disabled={loading}
-                                className="px-6 py-2 bg-primary text-white rounded-lg font-medium hover:bg-primary/90 disabled:opacity-50 flex items-center gap-2 text-sm"
-                            >
-                                {loading && <Loader size={16} className="animate-spin" />}
-                                {loading ? 'Connecting...' : 'Connect'}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
+                    setUploadedDatasets(prev => {
+                        const current = prev || [];
+                        const updated = current.map(d => ({ ...d, isActive: false }));
+                        const list = [dbDataset, ...updated];
+                        try {
+                            sessionStorage.setItem('nexus_uploaded_datasets', JSON.stringify(list));
+                        } catch (e) {}
+                        return list;
+                    });
+                    setActiveDatasetId(dbDataset.id);
+                    addToast(`Connected to ${(payload.db_type || 'SQL').toUpperCase()} database successfully! Custom Dashboard adapted.`, 'success');
+                }}
+            />
         </div>
     );
 }

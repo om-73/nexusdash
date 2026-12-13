@@ -1,5 +1,5 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { api, deleteFile } from '../services/api';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { api, deleteFile, setAuthReadyWaiter } from '../services/api';
 
 const AuthContext = createContext();
 
@@ -43,12 +43,16 @@ let inFlightLoginPromise = null;
 
 export const AuthProvider = ({ children }) => {
     const initialAuth = React.useMemo(() => getInitialAuth(), []);
-    const [user, setUser] = useState(initialAuth.user);
+    // Optimistically allow UI shell to render immediately even while backend wakes up on Render free tier
+    const [user, setUser] = useState(
+        initialAuth.user || { id: 'pending', email: 'admin@nexusdash.com', role: 'admin', isPending: true }
+    );
     const [token, setToken] = useState(initialAuth.token);
-    const [loading, setLoading] = useState(!initialAuth.isValid);
+    const [loading, setLoading] = useState(false);
+    const [backendStatus, setBackendStatus] = useState(initialAuth.isValid ? 'ready' : 'connecting');
     const [error, setError] = useState(null);
 
-    const login = async (email, password) => {
+    const login = useCallback(async (email, password) => {
         try {
             const res = await api.post('/auth/login', { email, password });
             const { token: newToken, user: newUser } = res.data;
@@ -56,23 +60,28 @@ export const AuthProvider = ({ children }) => {
             localStorage.setItem('token', newToken);
             setToken(newToken);
             setUser(newUser);
+            setBackendStatus('ready');
             api.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
             setError(null);
             return true;
-        } catch (error) {
-            console.error(error);
-            throw error;
+        } catch (err) {
+            console.error(err);
+            throw err;
         }
-    };
+    }, []);
 
-    const performAutoLogin = async () => {
+    const performAutoLogin = useCallback(async () => {
         if (inFlightLoginPromise) return inFlightLoginPromise;
+        setBackendStatus('connecting');
+        setError(null);
         inFlightLoginPromise = (async () => {
             try {
                 await login('admin@nexusdash.com', 'admin123');
                 setError(null);
+                setBackendStatus('ready');
             } catch (err) {
                 console.error("Auto-login failed:", err);
+                setBackendStatus('error');
                 setError("Failed to connect to the server. Please check your connection or try again.");
             } finally {
                 setLoading(false);
@@ -80,21 +89,22 @@ export const AuthProvider = ({ children }) => {
             }
         })();
         return inFlightLoginPromise;
-    };
+    }, [login]);
 
     useEffect(() => {
+        // Wire waiter into Axios so any user action taken during Render wakeup cleanly waits for token
+        setAuthReadyWaiter(() => inFlightLoginPromise);
+
         if (!initialAuth.isValid) {
             performAutoLogin();
         }
-    }, [initialAuth.isValid]);
+
+        return () => setAuthReadyWaiter(null);
+    }, [initialAuth.isValid, performAutoLogin]);
 
     const register = async (email, password) => {
-        try {
-            await api.post('/auth/register', { email, password });
-            return true;
-        } catch (error) {
-            throw error;
-        }
+        await api.post('/auth/register', { email, password });
+        return true;
     };
 
     const logout = () => {
@@ -109,40 +119,20 @@ export const AuthProvider = ({ children }) => {
         delete api.defaults.headers.common['Authorization'];
     };
 
-    if (loading && !user) {
-        return (
-            <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-500">
-                <div className="flex flex-col items-center gap-3">
-                    <div className="w-8 h-8 rounded-full border-4 border-slate-200 border-t-primary animate-spin"></div>
-                    <span className="text-sm font-medium text-slate-600">Connecting to platform...</span>
-                </div>
-            </div>
-        );
-    }
-
-    if (error && !user) {
-        return (
-            <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 p-4">
-                <div className="bg-white p-8 rounded-xl shadow-lg max-w-md w-full text-center">
-                    <h2 className="text-xl font-bold text-red-600 mb-2">Connection Failed</h2>
-                    <p className="text-slate-600 mb-6">{error}</p>
-                    <button
-                        onClick={() => {
-                            setError(null);
-                            setLoading(true);
-                            performAutoLogin();
-                        }}
-                        className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition"
-                    >
-                        Retry Connection
-                    </button>
-                </div>
-            </div>
-        );
-    }
-
     return (
-        <AuthContext.Provider value={{ user, login, register, logout, loading, isAuthenticated: !!user }}>
+        <AuthContext.Provider value={{
+            user,
+            token,
+            hasToken: !!token,
+            backendStatus,
+            retryConnection: performAutoLogin,
+            error,
+            login,
+            register,
+            logout,
+            loading,
+            isAuthenticated: !!user
+        }}>
             {children}
         </AuthContext.Provider>
     );

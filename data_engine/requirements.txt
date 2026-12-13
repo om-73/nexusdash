@@ -12,3 +12,8 @@ pymongo
 psycopg2-binary
 pyarrow
 openpyxl
+shap>=0.44.0
+optuna>=3.5.0
+duckdb>=0.10.0
+polars>=0.20.0
+scipy>=1.11.0

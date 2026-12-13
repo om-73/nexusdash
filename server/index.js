@@ -94,6 +94,11 @@ if (process.env.SPAWN_PYTHON === 'true') {
     });
 }
 
+// Lightweight keep-warm ping (responds immediately without blocking on Python)
+app.get('/api/ping', (req, res) => {
+    res.status(200).json({ ok: true, service: 'nexusdash-gateway', timestamp: Date.now() });
+});
+
 // Logs API
 app.get('/api/health', async (req, res) => {
     try {

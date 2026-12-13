@@ -1,9 +1,10 @@
 import React, { useState, Suspense } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Database, Home, BarChart2, Cpu, Wrench, Settings, Menu, X, Layers, Zap, Grid, Bot } from 'lucide-react';
+import { Database, Home, BarChart2, Cpu, Wrench, Settings, Menu, X, Layers, Zap, Grid, Bot, RefreshCw, AlertCircle } from 'lucide-react';
 import clsx from 'clsx';
 import logo from '../assets/logo.png';
 import DatasetScopeBar from './DatasetScopeBar';
+import { useAuth } from '../context/AuthContext';
 
 const AIAssistantWidget = React.lazy(() => import('./AIAssistantWidget'));
 
@@ -85,6 +86,7 @@ const Sidebar = ({ isOpen, onClose }) => {
 
 export default function Layout() {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+    const { backendStatus, retryConnection } = useAuth();
 
     return (
         <div className="min-h-screen bg-white text-slate-900">
@@ -101,6 +103,24 @@ export default function Layout() {
             <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
 
             <div className="md:ml-64 min-h-screen pt-16 md:pt-0 transition-all duration-300 flex flex-col">
+                {backendStatus === 'connecting' && (
+                    <div className="bg-amber-50 border-b border-amber-200 px-4 py-1.5 text-xs text-amber-800 flex items-center justify-center gap-2">
+                        <RefreshCw size={12} className="animate-spin text-amber-600" />
+                        <span>Waking up cloud analytics engine (Render free tier takes ~15–20s on cold start). You can browse the UI while it connects.</span>
+                    </div>
+                )}
+                {backendStatus === 'error' && (
+                    <div className="bg-red-50 border-b border-red-200 px-4 py-1.5 text-xs text-red-800 flex items-center justify-center gap-3">
+                        <AlertCircle size={12} className="text-red-600" />
+                        <span>Backend analytics engine did not respond yet.</span>
+                        <button
+                            onClick={retryConnection}
+                            className="px-2.5 py-0.5 bg-red-600 text-white rounded font-semibold hover:bg-red-700 transition"
+                        >
+                            Retry Connection
+                        </button>
+                    </div>
+                )}
                 <DatasetScopeBar />
                 <div className="flex-1">
                     <Suspense fallback={
