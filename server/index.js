@@ -207,11 +207,12 @@ app.post('/api/cleanup', async (req, res) => {
 });
 
 // Serve static files from the React client with optimized caching headers
-const clientDist = fs.existsSync(path.join(__dirname, '../client/dist'))
-    ? path.join(__dirname, '../client/dist')
-    : path.join(__dirname, '../dist');
+const clientDistPaths = [
+    path.join(__dirname, '../client/dist'),
+    path.join(__dirname, '../dist')
+];
 
-app.use(express.static(clientDist, {
+const staticOptions = {
     maxAge: '1d',
     setHeaders: (res, filePath) => {
         if (filePath.includes(path.sep + 'assets' + path.sep)) {
@@ -222,15 +223,21 @@ app.use(express.static(clientDist, {
             res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
         }
     }
-}));
+};
+
+clientDistPaths.forEach((distPath) => {
+    app.use(express.static(distPath, staticOptions));
+});
 
 // Handle React routing, return all requests to React app
 app.get(/(.*)/, (req, res) => {
-    const indexPath = path.join(clientDist, 'index.html');
-    if (fs.existsSync(indexPath)) {
-        res.sendFile(indexPath);
+    const indexPaths = clientDistPaths.map((distPath) => path.join(distPath, 'index.html'));
+    const indexPath = indexPaths.find((candidate) => fs.existsSync(candidate));
+    if (indexPath) {
+        return res.sendFile(indexPath);
     } else {
-        console.error(`Frontend build not found at: ${indexPath}`);
+        const searchedPaths = indexPaths.join(', ');
+        console.error(`Frontend build not found. Searched: ${searchedPaths}`);
         res.status(500).send(`
             <html>
                 <body style="font-family: sans-serif; text-align: center; padding: 50px;">
@@ -240,7 +247,7 @@ app.get(/(.*)/, (req, res) => {
                     <ul style="text-align: left; display: inline-block;">
                         <li>Ensure your <strong>Build Command</strong> is set to: <code>npm run build</code></li>
                         <li>Check if the build logs show "vite build" output.</li>
-                        <li>path looked for: ${indexPath}</li>
+                        <li>Paths checked: ${searchedPaths}</li>
                     </ul>
                 </body>
             </html>
